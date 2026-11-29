@@ -70,6 +70,10 @@ I comunicati stampa possono essere pubblicati con la stessa infrastruttura Markd
 - Preservare navigazione condivisa, menu mobile, responsive, canonical, Open Graph, JSON-LD, sitemap e feed.
 - Per un articolo già approvato, il corpo è immutabile salvo correzione autorizzata; sono ammessi gli aggiustamenti tecnici strettamente necessari e dichiarati.
 
+## Rigenerazione remota dei branch editoriali
+
+In assenza di Git locale, usare il workflow **Regenerate editorial branch** documentato nel README: branch `taccuino/<slug>`, PR draft con testo già approvato, comando del proprietario `/rigenera-taccuino` nella PR (o avvio manuale da `main`). Il workflow genera e valida i derivati, senza pubblicare. Dopo il suo successo, far partire la CI indipendente marcando la PR pronta per la revisione e verificare l'esito sulla nuova SHA. Restano obbligatori l'approvazione dell'autore, i gate della CI e la verifica del deployment. Non aggirare il controllo dei derivati versionati.
+
 ## Verifiche e handoff
 
 Per modifiche ordinarie eseguire almeno:
