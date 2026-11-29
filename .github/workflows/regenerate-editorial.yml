@@ -1,0 +1,96 @@
+name: Regenerate editorial branch
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+        type: number
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.issue.pull_request &&
+        github.event.comment.author_association == 'OWNER' &&
+        github.event.comment.body == '/rigenera-taccuino'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    concurrency:
+      group: editorial-regeneration-${{ github.event.issue.number || inputs.pr }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Validate PR and build editorial branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.issue.number || inputs.pr }}
+          SITE_URL: https://giordanosognatore.github.io
+          SITE_INDEXABLE: 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          data=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+          [[ "$(jq -r '.state' <<< "$data")" == open ]]
+          [[ "$(jq -r '.base.ref' <<< "$data")" == main ]]
+          [[ "$(jq -r '.head.repo.full_name' <<< "$data")" == "$GITHUB_REPOSITORY" ]]
+          branch=$(jq -r '.head.ref' <<< "$data")
+          head=$(jq -r '.head.sha' <<< "$data")
+          [[ "$branch" =~ ^taccuino/[a-z0-9]+(-[a-z0-9]+)*$ ]]
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]]
+          git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch" refs/heads/main:refs/remotes/origin/main
+          [[ "$(git rev-parse "origin/$branch")" == "$head" ]]
+          generated() {
+            [[ "$1" =~ ^dist/([a-z0-9-]+\.html|taccuino/[a-z0-9-]+\.html|feed\.xml|sitemap\.xml|robots\.txt)$ ]]
+          }
+          # Only approved article sources and generated text may differ from main.
+          base=$(git merge-base origin/main "$head")
+          git diff --name-only --no-renames -z "$base" "$head" > "$RUNNER_TEMP/editorial-paths"
+          while IFS= read -r -d '' path; do
+            if ! [[ "$path" =~ ^contenuti/taccuino/[a-z0-9-]+\.md$ ]] && ! generated "$path"; then
+              echo "Non-editorial change: $path" >&2
+              exit 1
+            fi
+            mode=$(git ls-tree "$head" -- "$path" | cut -d' ' -f1)
+            [[ -z "$mode" || "$mode" == 100644 ]]
+          done < "$RUNNER_TEMP/editorial-paths"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --detach "$head"
+          git merge --no-edit origin/main
+          npm run build
+          npm run check
+          git diff --name-only --no-renames -z > "$RUNNER_TEMP/generated-paths"
+          git ls-files --others --exclude-standard -z >> "$RUNNER_TEMP/generated-paths"
+          while IFS= read -r -d '' path; do
+            generated "$path" || { echo "Unexpected output: $path" >&2; exit 1; }
+            [[ ! -L "$path" ]]
+          done < "$RUNNER_TEMP/generated-paths"
+          git diff --check
+          git add -- dist/
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git commit -m 'Rigenera dist per il Taccuino'
+          fi
+          npm run build
+          git diff --exit-code -- dist/
+          [[ -z "$(git status --porcelain)" ]]
+          git diff --check origin/main...HEAD
+          # Never publish, never force-push, never push main.
+          [[ "$(git ls-remote origin "refs/heads/$branch" | cut -f1)" == "$head" ]]
+          git push origin "HEAD:refs/heads/$branch"
