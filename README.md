@@ -32,6 +32,17 @@ HTML e CSS statici generati con Node.js 22 o successivo, senza dipendenze. Il so
 
 Per aggiungere opere, estendere il catalogo in `scripts/books.mjs` e la pagina dedicata in `scripts/build.mjs`. Il companion resta separato dalla griglia dei romanzi: è presentato come contenuto gratuito collegato a *L’Immagine della Bestia*. Layout, navigazione e footer sono condivisi. I link sono relativi e terminano in `.html`, evitando dipendenze da rewrite o fallback SPA.
 
+## Rigenerazione remota degli articoli
+
+Quando l'agente editoriale dispone del connettore GitHub ma non di un checkout locale, può trasferire il Markdown già approvato su un branch `taccuino/<slug>` e aprire una PR **draft** verso `main`.
+
+- Il proprietario (anche tramite il connettore autenticato come proprietario) commenta la PR con il testo esatto `/rigenera-taccuino`. In alternativa, avvia manualmente da Actions il workflow **Regenerate editorial branch** sul ref `main`, indicando il numero della PR.
+- Il workflow accetta soltanto PR aperte dello stesso repository, con destinazione `main` e branch editoriale. Rifiuta modifiche a codice, workflow, asset o altri percorsi; integra `main` senza riscrivere la storia, esegue build/check, controlla il perimetro dei derivati testuali e committa soltanto `dist/`. Il push è normale, sullo stesso branch, mai su `main`. Non effettua merge né deploy.
+- Controllare il risultato del workflow e la nuova SHA della PR. Il push eseguito con `GITHUB_TOKEN` non avvia automaticamente una seconda CI: dopo il successo, marcare la PR draft come pronta per la revisione (evento `ready_for_review`, che avvia **Verify static site**). Se era già pronta, convertirla in draft e poi marcarla pronta; in alternativa avviare manualmente Verify sul branch.
+- Prima del merge verificare che la CI indipendente sia verde sulla nuova versione e che le modifiche della PR riguardino soltanto l'articolo approvato e i derivati previsti. Il merge richiede la stessa autorizzazione esplicita dell'autore e il deploy resta affidato al workflow Pages. Dopo il deploy verificare l'URL pubblico.
+
+Questo percorso sostituisce soltanto l'esecuzione locale di build/check e commit dei derivati; non modifica le regole editoriali o di approvazione. Non richiede token personali, segreti aggiuntivi o dipendenze.
+
 ## Sviluppo e build
 
 ```sh
