@@ -103,10 +103,10 @@ Le copertine sono ottimizzate a due dimensioni. Il CSS è sorgente diretto in `d
 
 La pagina del romanzo presenta **Prologo + Atto I — La Pace, capitoli 1–6**, prima del companion, con «Leggi online» come prima azione e download EPUB/PDF subito disponibili (EPUB per primo fra i download), senza registrazione. La sezione è tipografica e riusa il linguaggio editoriale del sito, senza nuove immagini. Il pulsante della Home «Estratto gratuito» apre direttamente la lettura online.
 
-Fonte canonica: `giordanosognatore/bestia`, commit approvato `68f7bbb3142f5f0e4dabd0b8d7afb4e6b6b9646a`:
+Fonte canonica: `giordanosognatore/bestia`, commit approvato `91a40f3b8c529f0825705709f3e3c1d56a5b0e82`:
 
-- `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.6.7.epub`
-- `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.6.7.pdf`
+- `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.6.8.epub`
+- `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.6.8.pdf`
 
 Da un checkout locale di `bestia` contenente questi file:
 
