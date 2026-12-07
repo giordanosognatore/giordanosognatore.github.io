@@ -1,7 +1,7 @@
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-import {estrattoAssets,sourceCommit,verifyEstratto} from './estratto-assets.mjs';
+import {estrattoAssets,verifyEstratto} from './estratto-assets.mjs';
 
 // Reads only the two approved assets; never changes the source checkout.
 const source=resolve(process.argv[2]||'../bestia');
@@ -15,10 +15,9 @@ const assets=estrattoAssets.map(asset=>{
 mkdirSync(new URL('downloads/',root),{recursive:true});
 for(const {asset,bytes} of assets){
  const destination=new URL(asset.publicPath,root);
- writeFileSync(destination,bytes);
+ if(!existsSync(destination)||!readFileSync(destination).equals(bytes)) writeFileSync(destination,bytes);
  const published=readFileSync(destination);
  verifyEstratto(published,asset);
  assert.ok(published.equals(bytes),`${asset.format}: copia non identica`);
- console.log(`${asset.format}: ${asset.size} byte, SHA-256 ${asset.sha256}`);
+ console.log(`${asset.format}: ${asset.size} byte, SHA-256 ${asset.sha256}, bestia@${asset.sourceCommit}`);
 }
-console.log(`Estratto importato senza trasformazioni. Fonte approvata: bestia@${sourceCommit}`);

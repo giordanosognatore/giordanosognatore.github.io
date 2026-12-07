@@ -103,10 +103,10 @@ Le copertine sono ottimizzate a due dimensioni. Il CSS è sorgente diretto in `d
 
 La pagina del romanzo presenta **Prologo + Atto I — La Pace, capitoli 1–6**, prima del companion, con «Leggi online» come prima azione e download EPUB/PDF subito disponibili (EPUB per primo fra i download), senza registrazione. La sezione è tipografica e riusa il linguaggio editoriale del sito, senza nuove immagini. Il pulsante della Home «Estratto gratuito» apre direttamente la lettura online.
 
-Fonte canonica: `giordanosognatore/bestia`, commit approvato `0d58cfc5db0ab5a2ac15288baf95abcde4206a68`:
+I due formati provengono dal repository canonico `giordanosognatore/bestia`.
 
-- `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.7.0.epub`
-- `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.7.0.pdf`
+- EPUB Profilo C e fonte della lettura online — `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.7.0.epub`, approvato in `0d58cfc5db0ab5a2ac15288baf95abcde4206a68`.
+- PDF di 131 pagine con parità recto/verso corretta — `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.7.0.pdf`, consolidato in `70d176a829b58a47bfcbe948b4b518f178e3282c`.
 
 Da un checkout locale di `bestia` contenente questi file:
 
@@ -116,7 +116,7 @@ npm run build
 npm run check
 ```
 
-Il percorso di `bestia` è relativo alla directory corrente (o assoluto); la destinazione è sempre il `dist/downloads/` di questo sito. Lo script legge soltanto i due sorgenti, verifica **entrambi prima di scrivere** tramite dimensione, SHA Git blob e SHA-256 fissati in `scripts/estratto-assets.mjs`, poi copia i byte e ricontrolla hash e identità esatta della copia. Non richiede strumenti esterni, non modifica il checkout sorgente e non trasforma né ricomprime i file. Companion ed estratto hanno importazioni indipendenti.
+Il percorso di `bestia` è relativo alla directory corrente (o assoluto); la destinazione è sempre il `dist/downloads/` di questo sito. Lo script legge soltanto i due sorgenti, verifica **entrambi prima di scrivere** tramite dimensione, SHA Git blob e SHA-256 fissati in `scripts/estratto-assets.mjs`, poi copia solo i file mancanti o diversi e ricontrolla hash e identità esatta della copia. Non richiede strumenti esterni, non modifica il checkout sorgente e non trasforma né ricomprime i file. Companion ed estratto hanno importazioni indipendenti.
 
 URL pubblici stabili, relativi alla radice del sito e funzionanti anche sotto prefisso:
 
