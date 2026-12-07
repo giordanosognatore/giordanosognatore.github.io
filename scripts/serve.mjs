@@ -5,7 +5,7 @@ import {resolve,extname,sep} from 'node:path';
 const root=resolve('dist');
 const args=process.argv.slice(2);
 const port=Number(process.env.PORT||args[args.indexOf('--port')+1]||4173);
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.xml':'application/xml','.txt':'text/plain'};
+const mime={'.pdf':'application/pdf','.epub':'application/epub+zip','.html':'text/html; charset=utf-8','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.xml':'application/xml','.txt':'text/plain'};
 http.createServer(async(req,res)=>{
  try{
   let pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);

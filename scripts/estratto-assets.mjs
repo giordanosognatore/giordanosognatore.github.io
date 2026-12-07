@@ -2,10 +2,10 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 
 // Approved, immutable source: giordanosognatore/bestia at this commit.
-export const sourceCommit='91a40f3b8c529f0825705709f3e3c1d56a5b0e82';
+export const sourceCommit='0d58cfc5db0ab5a2ac15288baf95abcde4206a68';
 export const estrattoAssets=[
- {format:'EPUB',source:'produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.6.8.epub',publicPath:'downloads/l-immagine-della-bestia-atto-i-estratto-gratuito.epub',size:2607893,gitBlob:'6986660e32b9f4b99598679481553f934e4e7426',sha256:'771d884bb53a7abb375567b5b3b0a83427f19435848e2a977e285f19067b0ff8'},
- {format:'PDF',source:'produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.6.8.pdf',publicPath:'downloads/l-immagine-della-bestia-atto-i-estratto-gratuito.pdf',size:11614875,gitBlob:'da5d4c94898358323962ef8683c8807826cc710f',sha256:'4972a470214a2e537cd1a006f047f8dc8f064c41467ac9eff826f249333c4a00'}
+ {format:'EPUB',source:'produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.7.0.epub',publicPath:'downloads/l-immagine-della-bestia-atto-i-estratto-gratuito.epub',size:6531584,gitBlob:'bb47aec10ac61dbaaaddbedf32e01bd7e4cb9a12',sha256:'99f8865c2858b09ff149d31f54e3b7a4b7297e19f8c312dbbe540dab53e7a6ac'},
+ {format:'PDF',source:'produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.7.0.pdf',publicPath:'downloads/l-immagine-della-bestia-atto-i-estratto-gratuito.pdf',size:13353960,gitBlob:'63f3c14046f54ed9cf91699167e202c8f9733b3c',sha256:'c8da769271caf901bf5a6ab20e09e39801dcb9557e0a4a48970b2334b2cd7fe8'}
 ];
 
 export function verifyEstratto(bytes,asset){
