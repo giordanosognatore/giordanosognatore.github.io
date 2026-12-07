@@ -22,7 +22,8 @@ export function checkOnlineSample(root){
   const start=page.indexOf(`<section class="excerpt-section" id="${section.id}"`,position);
   assert.ok(start>=position,'EPUB reading order must be unchanged');position=start+1;
   const rendered=page.slice(start,page.indexOf('</section>',start));
-  const marker='<div class="excerpt-text">';
+  const marker=`<div class="excerpt-text${section.narrative?' narrative':''}">`;
+  assert.ok(rendered.includes(marker));
   const content=rendered.slice(rendered.indexOf(marker)+marker.length,rendered.lastIndexOf('</div>'));
   const original=sourceSection(entries,section);
   // Independent from the rendering transform: all text, paragraph boundaries,
@@ -42,7 +43,8 @@ export function checkOnlineSample(root){
   assert.equal((content.match(/<h2\b/g)||[]).length,1);
   assert.ok(!/<h1\b|xml:lang|epub:type|\.\.\/images\//.test(content));
  }
- assert.ok(paragraphs>3700,'Missing narrative paragraphs');
+ assert.equal(paragraphs,3753,'Approved excerpt paragraph count');
+ assert.equal((page.match(/<p class="speaker-label">/g)||[]).length,6);
  assert.equal((page.match(/class="narrative-break"/g)||[]).length,83);
  for(const image of sampleImages){
   const bytes=readFileSync(resolve(root,image.path));
@@ -59,6 +61,8 @@ export function checkOnlineSample(root){
   }
   assert.deepEqual(dimensions,[image.width,image.height]);
   const tag=page.match(new RegExp(`<img[^>]*src="${image.path.replaceAll('.','\\.')}"[^>]*>`))?.[0];
+  const originalTag=sampleSections.map(s=>sourceSection(entries,s)).join('').match(/<img\b[^>]*>/g).find(t=>t.includes('../images/'+image.source));
+  assert.ok(tag.includes(originalTag.match(/ alt="[^"]*"/)[0]));
   assert.ok(tag?.includes('loading="lazy"')&&tag.includes('decoding="async"'));
   assert.ok(tag.includes(`width="${image.width}" height="${image.height}"`));
  }

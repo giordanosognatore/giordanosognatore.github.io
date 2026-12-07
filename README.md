@@ -103,10 +103,10 @@ Le copertine sono ottimizzate a due dimensioni. Il CSS è sorgente diretto in `d
 
 La pagina del romanzo presenta **Prologo + Atto I — La Pace, capitoli 1–6**, prima del companion, con «Leggi online» come prima azione e download EPUB/PDF subito disponibili (EPUB per primo fra i download), senza registrazione. La sezione è tipografica e riusa il linguaggio editoriale del sito, senza nuove immagini. Il pulsante della Home «Estratto gratuito» apre direttamente la lettura online.
 
-Fonte canonica: `giordanosognatore/bestia`, commit approvato `91a40f3b8c529f0825705709f3e3c1d56a5b0e82`:
+I due formati provengono dal repository canonico `giordanosognatore/bestia`.
 
-- `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.6.8.epub`
-- `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.6.8.pdf`
+- EPUB Profilo C e fonte della lettura online — `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.7.0.epub`, approvato in `0d58cfc5db0ab5a2ac15288baf95abcde4206a68`.
+- PDF di 131 pagine con parità recto/verso corretta — `produzione/prove/Bestia_Atto_I_Estratto_gratuito_1.7.0.pdf`, consolidato in `70d176a829b58a47bfcbe948b4b518f178e3282c`.
 
 Da un checkout locale di `bestia` contenente questi file:
 
@@ -116,7 +116,7 @@ npm run build
 npm run check
 ```
 
-Il percorso di `bestia` è relativo alla directory corrente (o assoluto); la destinazione è sempre il `dist/downloads/` di questo sito. Lo script legge soltanto i due sorgenti, verifica **entrambi prima di scrivere** tramite dimensione, SHA Git blob e SHA-256 fissati in `scripts/estratto-assets.mjs`, poi copia i byte e ricontrolla hash e identità esatta della copia. Non richiede strumenti esterni, non modifica il checkout sorgente e non trasforma né ricomprime i file. Companion ed estratto hanno importazioni indipendenti.
+Il percorso di `bestia` è relativo alla directory corrente (o assoluto); la destinazione è sempre il `dist/downloads/` di questo sito. Lo script legge soltanto i due sorgenti, verifica **entrambi prima di scrivere** tramite dimensione, SHA Git blob e SHA-256 fissati in `scripts/estratto-assets.mjs`, poi copia solo i file mancanti o diversi e ricontrolla hash e identità esatta della copia. Non richiede strumenti esterni, non modifica il checkout sorgente e non trasforma né ricomprime i file. Companion ed estratto hanno importazioni indipendenti.
 
 URL pubblici stabili, relativi alla radice del sito e funzionanti anche sotto prefisso:
 
@@ -134,6 +134,8 @@ Le tre letture online presentano la copertina dopo i pulsanti e prima dell’ind
 `scripts/epub-sample.mjs` legge **soltanto l’EPUB pubblico versionato in `dist/downloads/`**, verificandone dimensione, SHA Git e SHA-256 **prima** di interpretarlo. Un lettore ZIP limitato a questo file immutabile usa esclusivamente `node:zlib`, seleziona dieci sezioni XHTML e le due illustrazioni già approvate, non estrae altri contenuti e non scrive file sorgenti. Non si accede a `bestia` durante la build, non si include il master, non si mantengono trascrizioni o copie editoriali da sincronizzare. Un asset assente o diverso da quello approvato interrompe la build.
 
 Il testo XHTML viene mantenuto: paragrafi, corsivi, grassetti, messaggi, testo a schermo, maiuscoletto, citazioni e tutti gli 83 stacchi narrativi. Gli unici adattamenti HTML sono tecnici: titoli `h1` → `h2` sotto il titolo della pagina, titoli di apertura resi visibili, rimozione del duplicato XML di `lang` (conservando `lang="en"` dove presente), percorsi/dimensioni e caricamento differito delle immagini. Identificativi, indice e navigazione web sono contenitori esterni al testo. `scripts/check-epub-sample.mjs` confronta ordine e contenuto di tutti i **3753 paragrafi** con la fonte approvata e rifiuta un EPUB alterato.
+
+Nelle sette sezioni narrative il lettore distingue i capoversi rientrati, le aperture a filo, i capilettera e le sei etichette dei parlanti. Il Profilo C esporta le pause con la sola classe `narrative-break`: delle 83 pause, 82 precedono un’apertura e una precede un testo visualizzato. La lettura web conserva le classi originali senza inferenze. Le dieci sezioni includono 62 messaggi e 63 testi visualizzati. Il frontespizio, il copyright, l’indice del volume e le pagine di servizio restano nei download. Anche «Oltre l’ultima pagina», con il viandante e il rimando al sito ufficiale, resta nel file: sul sito la navigazione e il richiamo finale svolgono già questa funzione.
 
 Le illustrazioni web sono derivati senza metadati delle immagini **già incluse nell’EPUB**, non nuove creazioni: `dist/assets/estratto-bestia-atto-i.webp` (768 × 1152, circa 116 KiB) e `dist/assets/estratto-bestia-ala-spezzata.webp` (768 × 925, circa 46 KiB). La composizione intera, il rapporto d’aspetto e i testi alternativi originali sono conservati; le immagini restano fuori dalle altre pagine. Sono asset versionati, senza encoder necessario in build o CI. Per rigenerarli con `cwebp` (libwebp) installato localmente:
 
