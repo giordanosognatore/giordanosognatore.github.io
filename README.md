@@ -62,11 +62,21 @@ Il registro è in `scripts/shortlinks.mjs`. La build genera `dist/s/<id>/index.h
 - **Dismissione.** Impostare `destination: null` e conservare la riga con il suo ID. La pagina continua a rispondere con un messaggio di dismissione e quell’ID rimane riservato.
 - **Verifica.** Eseguire `npm run build` e `npm run check`, poi committare insieme registro e derivati. Dopo il deploy approvato, verificare via HTTP e browser entrambe le forme dell’URL pubblico (con e senza slash), il meta refresh e la destinazione finale.
 
+### Video YouTube incorporati
+
+L’incorporamento di video YouTube è uno standard tecnico dell’intero sito. Usare il renderer condiviso `youtubeEmbed(id, title, captionHtml, options)` in `scripts/taccuino.mjs` e il CSS condiviso `.video-embed` / `.video-frame`. Nei contenuti Markdown gestiti dal renderer usare la [direttiva dedicata](#direttiva-markdown-per-video-youtube). Non duplicare markup, stili o logica degli iframe. Il parametro `captionHtml` accetta solo HTML prodotto dal renderer Markdown o markup fidato dei template.
+
+Il player è responsive 16:9, usa `https://www.youtube-nocookie.com/embed/`, titolo accessibile, `loading="lazy"`, `referrerpolicy="strict-origin-when-cross-origin"`, supporto fullscreen e collegamento alternativo a YouTube, leggibile anche senza JavaScript. Non avviare automaticamente la riproduzione. L’ID deve essere composto da 11 caratteri ASCII alfanumerici, trattini o underscore.
+
+Dimensioni relative alla pagina, posizione e gerarchia visiva si valutano caso per caso in funzione del contenuto e del ruolo editoriale del video, verificando desktop e mobile. Un booktrailer può occupare tutta la larghezza del contenitore editoriale; un video di approfondimento può seguire la colonna di lettura. Non imporre dimensioni identiche a tutte le pagine.
+
+Gli embed YouTube costituiscono un’eccezione esplicita all’uso di risorse locali: il browser può contattare YouTube prima di premere Play, quando il player entra nell’area di caricamento differito. La modalità privacy-enhanced non equivale ad assenza di comunicazioni con il servizio esterno. Non è presente un meccanismo click-to-load o di consenso; non viene aggiunto JavaScript locale. Il player usa il codice e le pratiche privacy del servizio esterno.
+
+Attualmente gli iframe sono autorizzati negli articoli del Taccuino e, per la Bestia, soltanto nella sezione del booktrailer con l’ID canonico. Quando si autorizzano nuove sezioni, estendere in modo mirato i selettori del CSS condiviso e i controlli in `scripts/check.mjs`; non liberalizzare iframe arbitrari.
+
 ### Booktrailer della Bestia
 
-La scheda del romanzo presenta «La promessa» in un player responsive 16:9, dopo «La storia» e prima dei temi. Condivide il renderer e il CSS dei video del Taccuino. Il player usa `youtube-nocookie.com`, caricamento differito, titolo accessibile e schermo intero. La riproduzione parte su richiesta del lettore. Il link «Guarda su YouTube» usa l’URL del registro degli shortlink ed è disponibile anche con JavaScript disabilitato. La miniatura ufficiale resta disponibile in `dist/assets/la-promessa-booktrailer.webp`.
-
-Il player può contattare YouTube quando entra nell’area di caricamento differito, anche prima che il lettore avvii la riproduzione. Questo comportamento riguarda anche i player del Taccuino ed è un’eccezione all’uso di risorse locali.
+La scheda del romanzo presenta «La promessa» in un player a tutta larghezza del contenitore editoriale, dopo «La storia» e prima dei temi. Conserva durata, crediti e link alternativo «Guarda su YouTube», con destinazione condivisa con il registro degli shortlink. La miniatura ufficiale resta disponibile in `dist/assets/la-promessa-booktrailer.webp`. L’impaginazione attuale è approvata dall’autore.
 
 ### Accessibilità e comfort di lettura
 
@@ -324,11 +334,11 @@ Sono supportati paragrafi separati da righe vuote, `##` e `###`, `*corsivo*`, `*
 
 Per separare i paragrafi di una citazione, inserire fra le righe una riga contenente soltanto `>`: è utile per rendere distinte le battute di un dialogo senza cambiarne il testo.
 
-#### Video YouTube incorporati
+#### Direttiva Markdown per video YouTube
 
 Una riga autonoma `{{youtube:QiEbac4pcVE|Please Go On — Count Grey Matter}}` genera un player responsive 16:9 su `https://www.youtube-nocookie.com/embed/`, con titolo accessibile, `loading="lazy"`, `referrerpolicy="strict-origin-when-cross-origin"` e link alternativo in didascalia. L’ID deve avere esattamente 11 caratteri ASCII alfanumerici, trattini o underscore; il titolo è obbligatorio ed escapato, con enfasi e link Markdown ammessi nella didascalia. Per esempio, `{{youtube:QiEbac4pcVE|Please Go On — [Count Grey Matter](https://www.youtube.com/@CountGreyMatter)}}` collega il nome del canale e aggiunge un link separato «Apri il video su YouTube», evitando link annidati; il titolo accessibile del player non contiene la sintassi del link. Una direttiva malformata interrompe la build.
 
-Gli embed del Taccuino e il booktrailer della Bestia costituiscono un’eccezione all’uso di risorse locali: il browser può contattare YouTube prima di premere Play, quando il player entra nell’area di caricamento differito. La modalità privacy-enhanced non equivale ad assenza di comunicazioni con il servizio esterno. Non è presente un meccanismo click-to-load o di consenso; non viene aggiunto JavaScript locale e il testo dell’articolo e il link alternativo restano leggibili senza JavaScript. Il player usa il codice e le pratiche privacy del servizio esterno.
+Per le regole comuni di implementazione, layout e privacy, vedere [Video YouTube incorporati](#video-youtube-incorporati).
 
 I link interni partono dalla radice logica di `dist/`, per esempio `l-immagine-della-bestia.html` o `taccuino/altro-appunto.html`; la build aggiunge il prefisso relativo necessario alle pagine articolo. Non usare `/` iniziale né `../`. Per link esterni usare URL completi `https://`/`http://`; sono ammessi anche `mailto:`. Non sono previsti attributi HTML o titoli aggiuntivi nei link.
 
