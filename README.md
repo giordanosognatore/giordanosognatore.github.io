@@ -53,6 +53,19 @@ npm run dev
 
 Aprire `http://localhost:4173/`. Il server serve anche `/giordanosognatore/` per verificare i link sotto un prefisso. Non occorre `npm install`. La build non scarica risorse. Eseguire sempre `npm run build` prima di `npm run check`: il controllo confronta l’output con tutte le sorgenti pubblicabili e segnala anche articoli non ancora rigenerati.
 
+### URL brevi permanenti
+
+Il registro è in `scripts/shortlinks.mjs`. La build genera `dist/s/<id>/index.html` dopo le pagine del sito. Gli URL da diffondere sono della forma `https://giordanosognatore.github.io/s/1`. Il documento disabilita l’indicizzazione con `noindex` e contiene un meta refresh immediato e un link di fallback utilizzabile da tastiera. Il passaggio alla destinazione avviene nel browser tramite HTML. GitHub Pages gestisce la risoluzione di `index.html` e l’eventuale normalizzazione dello slash separatamente. La pagina intermedia resta fuori da sitemap e feed. I parametri ricevuti sull’URL breve non cambiano la destinazione.
+
+- **Aggiunta.** Aggiungere una riga in coda con il prossimo numero intero, una descrizione e la destinazione. Riutilizzare le costanti del sito quando disponibili. Per pagine e file interni, indicare un percorso relativo alla radice logica del sito (per esempio `autore.html`), senza slash iniziale. Per siti esterni, usare un URL HTTPS completo.
+- **Aggiornamento.** Cambiare destinazione o descrizione nella riga esistente e conservare l’ID già diffuso. I percorsi interni seguono il prefisso configurato in `SITE_URL`. Lo spazio `/s/` è riservato e non è una destinazione ammessa.
+- **Dismissione.** Impostare `destination: null` e conservare la riga con il suo ID. La pagina continua a rispondere con un messaggio di dismissione e quell’ID rimane riservato.
+- **Verifica.** Eseguire `npm run build` e `npm run check`, poi committare insieme registro e derivati. Dopo il deploy approvato, verificare via HTTP e browser entrambe le forme dell’URL pubblico (con e senza slash), il meta refresh e la destinazione finale.
+
+### Booktrailer della Bestia
+
+La scheda del romanzo collega «La promessa» direttamente a YouTube. La miniatura ufficiale fornita dall’autore è distribuita localmente in WebP (`dist/assets/la-promessa-booktrailer.webp`) e il link punta alla stessa destinazione del registro. Il browser carica la miniatura dal sito e apre YouTube quando il lettore attiva il link. Le regole per i player incorporati negli articoli restano documentate nella sezione Taccuino.
+
 ### Accessibilità e comfort di lettura
 
 Il testo di base rispetta la dimensione predefinita del browser. Header, griglie e controlli consentono l’ingrandimento e la spezzatura delle etichette lunghe senza nascondere contenuti. Il collegamento «Vai al contenuto» trasferisce il focus al `main` senza aggiungerlo all’ordine di Tab; link, pulsanti e riepiloghi nativi hanno un indicatore di focus visibile. Le sezioni tematiche espongono titoli gerarchici e i formati sono gruppi accessibili nominati. Non sono stati cambiati testi approvati, palette o immagini. L’unico JavaScript client resta il menu mobile: ora si chiude anche quando il focus esce dalla navigazione, senza riportarlo al pulsante o coprire il controllo successivo.

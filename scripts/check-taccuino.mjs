@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {parseArticle,renderMarkdown,loadArticles} from './taccuino.mjs';
 import {articleBooks,bookJournal} from './related-books.mjs';
+import {shortlinks} from './shortlinks.mjs';
 const fixture=(extra='',body='Un testo con **enfasi e *corsivo***.')=>`---\ntitle: "Prova"\ndate: 2026-10-10\ndescription: "Una descrizione & un dettaglio"\ncategory: taccuino\ntags:\n  - Scrittura\n${extra}---\n\n${body}\n`;
 assert.equal(parseArticle(fixture(),'Caffè e libri.md').slug,'caffe-e-libri');
 assert.equal(parseArticle(fixture(),'prova.md').showOnHome,true);
@@ -78,7 +79,7 @@ try{
  for(const path of ['scripts','dist','site.config.json','contenuti/autore','materiali/autore','materiali/social'])cpSync(new URL(path,repo),join(temp,path),{recursive:true});
  const dir=join(temp,'contenuti/taccuino');mkdirSync(dir,{recursive:true});
  const env={...process.env,SITE_URL:'https://example.test/anteprima',SITE_INDEXABLE:'false'};
- const run=()=>{for(const file of ['build.mjs','press.mjs','check.mjs'])execFileSync(process.execPath,[`scripts/${file}`],{cwd:temp,env,stdio:'pipe'});};
+ const run=()=>{for(const file of ['build.mjs','press.mjs','build-shortlinks.mjs','check.mjs'])execFileSync(process.execPath,[`scripts/${file}`],{cwd:temp,env,stdio:'pipe'});};
  run();
  assert.ok(!existsSync(join(temp,'dist/taccuino/giordano-bruno-un-altra-bestia.html')));
  assert.ok(!readFileSync(join(temp,'dist/l-immagine-della-bestia.html'),'utf8').includes('Dal taccuino: dentro e intorno al romanzo'));
@@ -107,7 +108,7 @@ try{
  const linkedPage=readFileSync(join(temp,'dist/taccuino/appunto-4.html'),'utf8');
  assert.ok(linkedPage.includes('</div><aside class="entry-books"'));
  assert.ok(linkedPage.includes('href="../l-immagine-della-bestia.html#estratto-gratuito"'));
- const snapshots=['index.html','autore.html','feed.xml','sitemap.xml','leggi-le-ombre-si-rivelano.html','l-immagine-della-bestia.html','taccuino/appunto-4.html'].map(f=>[f,readFileSync(join(temp,'dist',f),'utf8')]);
+ const snapshots=['index.html','autore.html','feed.xml','sitemap.xml','leggi-le-ombre-si-rivelano.html','l-immagine-della-bestia.html','taccuino/appunto-4.html',...shortlinks.map(({id})=>`s/${id}/index.html`)].map(f=>[f,readFileSync(join(temp,'dist',f),'utf8')]);
  run();for(const [f,content] of snapshots)assert.equal(readFileSync(join(temp,'dist',f),'utf8'),content);
  rmSync(join(dir,'comunicato.md'));run();
  assert.ok(!existsSync(join(temp,'dist/comunicati-stampa.html')));

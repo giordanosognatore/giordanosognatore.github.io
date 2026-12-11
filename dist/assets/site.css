@@ -53,3 +53,11 @@
 .excerpt-text.narrative .speaker-label{break-after:avoid}
 .excerpt-text.narrative .speaker-label + p{margin-top:0}
 .excerpt-text.narrative .chapter-opening::first-letter{font-size:1.65em;line-height:1}
+
+.booktrailer{align-items:center}
+.booktrailer-duration{margin:1rem 0;color:var(--muted)}
+.booktrailer .prose p+p{margin-top:.5rem}
+.booktrailer-link{display:block;width:100%;border:1px solid var(--line);background:var(--surface)}
+.booktrailer-link img{width:100%}
+.booktrailer-link .button{display:flex;justify-content:center;text-align:center;border:0;border-top:1px solid var(--line)}
+.booktrailer-link:hover .button{background:var(--gold);color:var(--bg)}
