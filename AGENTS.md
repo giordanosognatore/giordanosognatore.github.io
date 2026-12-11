@@ -66,6 +66,10 @@ I comunicati stampa possono essere pubblicati con la stessa infrastruttura Markd
 - Preservare l’architettura statica e senza dipendenze salvo decisione esplicita diversa.
 - Leggere `README.md` per pipeline Markdown, front matter supportato, link interni, RSS, sitemap, SEO e deployment.
 - Non introdurre CMS, database, tracking, cookie applicativi o dipendenze esterne senza mandato esplicito.
+- In tutto il sito, per i video YouTube destinati alla riproduzione incorporata riutilizzare il renderer condiviso `youtubeEmbed()` e il relativo CSS; nei contenuti Markdown gestiti dal renderer utilizzare la direttiva `{{youtube:ID|Titolo}}`. Non duplicare markup, stili o logica. Seguire la sezione «Video YouTube incorporati» del README.
+- Preservare modalità privacy-enhanced (`youtube-nocookie.com`), formato responsive 16:9, caricamento differito, titolo accessibile, supporto fullscreen e collegamento alternativo a YouTube. Non avviare automaticamente la riproduzione. Gli embed YouTube sono un’eccezione esplicita all’uso di risorse locali, non un’autorizzazione generale a risorse esterne.
+- Valutare caso per caso dimensioni relative del player, posizionamento e gerarchia visiva in base alla funzione editoriale, al contenuto e alla fruizione desktop/mobile. Uniformare l’implementazione tecnica, non la composizione grafica.
+- Quando si autorizzano nuove sezioni con video, estendere in modo mirato CSS condiviso e controlli automatici, senza consentire iframe arbitrari.
 - Non modificare `dist/` a mano quando l’output è generato dalla build: intervenire sulla sorgente corretta e rigenerare.
 - Preservare navigazione condivisa, menu mobile, responsive, canonical, Open Graph, JSON-LD, sitemap e feed.
 - Per un articolo già approvato, il corpo è immutabile salvo correzione autorizzata; sono ammessi gli aggiustamenti tecnici strettamente necessari e dichiarati.
