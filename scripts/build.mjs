@@ -7,9 +7,9 @@ import {nav} from './navigation.mjs';
 import {bestiaFormats,formatActions} from './formats.mjs';
 import {socialMetadata} from './social.mjs';
 import {books} from './books.mjs';
-import {bestiaBooktrailer, telegram} from './site-links.mjs';
+import {bestiaBooktrailer, bestiaBooktrailerId, telegram} from './site-links.mjs';
 import {bookJournal,articleBooks} from './related-books.mjs';
-import {loadArticles,articleList,articleSection,articleMeta,articleTags,renderMarkdown,rss,escapeHtml} from './taccuino.mjs';
+import {loadArticles,articleList,articleSection,articleMeta,articleTags,renderMarkdown,rss,escapeHtml,youtubeEmbed} from './taccuino.mjs';
 const articles=loadArticles();
 const releases=articles.filter(a=>a.category==='comunicati-stampa');
 const config=JSON.parse(readFileSync(new URL('../site.config.json',import.meta.url)));
@@ -72,9 +72,9 @@ page(books[0].route,'L’Immagine della Bestia — Giordano Sognatore','Un thril
 <section class="book-hero shell"><div><a class="breadcrumb" href="index.html#romanzi">I romanzi /</a><p class="eyebrow status">${books[0].status}</p><h1>L’Immagine<br>della <em>Bestia</em></h1><p class="credit">Giordano Sognatore <span>con Ada Vesper</span></p><p class="genre">Thriller geopolitico fantascientifico</p><p class="intro">Il futuro ha un volto.<br>Quanto siamo disposti ad affidargli?</p><div class="book-actions">${formatActions('#estratto-gratuito',{companionHref:'#companion-gratuito'})}<a class="text-link" href="#storia">Esplora la storia</a></div></div><figure class="detail-cover detail-mockup"><img src="assets/bestia-mockup.webp" width="1122" height="1402" alt="Mockup illustrativo del volume L’Immagine della Bestia, Giordano Sognatore con Ada Vesper" fetchpriority="high" decoding="async"></figure></section>
 <section class="story shell" id="storia"><div><p class="eyebrow">LA STORIA</p><h2>Prima della paura,<br>la promessa.</h2></div><div class="prose"><p>Gerusalemme, 2030. Dopo anni di guerra, divisioni e paura, SOPHIA — un’intelligenza artificiale capace di mettere in relazione ciò che gli uomini vedono soltanto in parte — sembra riuscire dove uomini, governi e religioni hanno fallito: trovare una strada verso la pace.</p><p>In un mondo pronto a fidarsi di chi sa prevenire il disastro, padre Marco Rinaldi si confronta con una domanda che nessun sistema può risolvere al suo posto: dove finisce la fiducia e dove comincia la rinuncia al proprio giudizio?</p><p>Tra equilibri geopolitici, tecnologia e fede, <em>L’Immagine della Bestia</em> esplora la distanza sottile fra una risposta che aiuta e una risposta che diventa autorità.</p></div></section>
 <section class="story booktrailer shell" id="booktrailer" aria-labelledby="booktrailer-title">
-<div><p class="eyebrow">BOOKTRAILER UFFICIALE</p><h2 id="booktrailer-title">La promessa</h2><p class="booktrailer-duration"><time datetime="PT4M21S">4 minuti e 21 secondi</time></p>
-<div class="prose"><p>Ideazione, sceneggiatura, regia e montaggio: Giordano Sognatore e Ada Vesper.</p><p>Colonna sonora originale: <em>Anima e silicio</em>.</p></div></div>
-<a class="booktrailer-link" href="${bestiaBooktrailer}"><img src="assets/la-promessa-booktrailer.webp" width="1672" height="941" alt="" loading="lazy" decoding="async"><span class="button">Guarda La promessa su YouTube</span></a>
+<p class="eyebrow">BOOKTRAILER UFFICIALE</p><h2 id="booktrailer-title">La promessa</h2><p class="booktrailer-duration"><time datetime="PT4M21S">4 minuti e 21 secondi</time></p>
+${youtubeEmbed(bestiaBooktrailerId,'La promessa — Booktrailer ufficiale',`<a class="text-link" href="${bestiaBooktrailer}">Guarda su YouTube</a>`)}
+<div class="prose"><p>Ideazione, sceneggiatura, regia e montaggio: Giordano Sognatore e Ada Vesper.</p><p>Colonna sonora originale: <em>Anima e silicio</em>.</p></div>
 </section>
 <section class="themes shell"><h2 class="eyebrow">NEL ROMANZO</h2><div class="theme-grid"><article><span>01</span><h3>Intelligenza e potere</h3><p>Quando la capacità di prevedere cambia il modo in cui si decide.</p></article><article><span>02</span><h3>Fiducia e libertà</h3><p>Il bisogno di sicurezza e la responsabilità di restare capaci di scegliere.</p></article><article><span>03</span><h3>Fede e discernimento</h3><p>Le domande dell’uomo davanti a un mondo che promette risposte.</p></article></div></section>
 <section class="sample-strip shell" id="estratto-gratuito" aria-labelledby="estratto-title"><div><p class="eyebrow">ESTRATTO GRATUITO</p><h2 id="estratto-title">Leggi gratuitamente<br>il primo Atto.</h2></div><div class="sample-copy"><p>Prologo + Atto I — La Pace, capitoli 1–6. Un estratto completo dell’inizio del romanzo, gratuito e senza registrazione.</p><div class="download-actions">${link(sampleRoute,'Leggi online','button button-primary')}${estrattoAssets.map(asset=>downloadLink(asset.publicPath,`Scarica ${asset.format}`)).join('')}</div></div></section>

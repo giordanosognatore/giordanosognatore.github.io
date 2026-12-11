@@ -64,7 +64,9 @@ Il registro è in `scripts/shortlinks.mjs`. La build genera `dist/s/<id>/index.h
 
 ### Booktrailer della Bestia
 
-La scheda del romanzo collega «La promessa» direttamente a YouTube. La miniatura ufficiale fornita dall’autore è distribuita localmente in WebP (`dist/assets/la-promessa-booktrailer.webp`) e il link punta alla stessa destinazione del registro. Il browser carica la miniatura dal sito e apre YouTube quando il lettore attiva il link. Le regole per i player incorporati negli articoli restano documentate nella sezione Taccuino.
+La scheda del romanzo presenta «La promessa» in un player responsive 16:9, dopo «La storia» e prima dei temi. Condivide il renderer e il CSS dei video del Taccuino. Il player usa `youtube-nocookie.com`, caricamento differito, titolo accessibile e schermo intero. La riproduzione parte su richiesta del lettore. Il link «Guarda su YouTube» usa l’URL del registro degli shortlink ed è disponibile anche con JavaScript disabilitato. La miniatura ufficiale resta disponibile in `dist/assets/la-promessa-booktrailer.webp`.
+
+Il player può contattare YouTube quando entra nell’area di caricamento differito, anche prima che il lettore avvii la riproduzione. Questo comportamento riguarda anche i player del Taccuino ed è un’eccezione all’uso di risorse locali.
 
 ### Accessibilità e comfort di lettura
 
@@ -326,7 +328,7 @@ Per separare i paragrafi di una citazione, inserire fra le righe una riga conten
 
 Una riga autonoma `{{youtube:QiEbac4pcVE|Please Go On — Count Grey Matter}}` genera un player responsive 16:9 su `https://www.youtube-nocookie.com/embed/`, con titolo accessibile, `loading="lazy"`, `referrerpolicy="strict-origin-when-cross-origin"` e link alternativo in didascalia. L’ID deve avere esattamente 11 caratteri ASCII alfanumerici, trattini o underscore; il titolo è obbligatorio ed escapato, con enfasi e link Markdown ammessi nella didascalia. Per esempio, `{{youtube:QiEbac4pcVE|Please Go On — [Count Grey Matter](https://www.youtube.com/@CountGreyMatter)}}` collega il nome del canale e aggiunge un link separato «Apri il video su YouTube», evitando link annidati; il titolo accessibile del player non contiene la sintassi del link. Una direttiva malformata interrompe la build.
 
-Gli embed costituiscono un’eccezione esplicita all’assenza di risorse esterne: il browser può contattare YouTube prima di premere Play, quando il player entra nell’area di caricamento differito. La modalità privacy-enhanced non equivale ad assenza di comunicazioni con il servizio esterno. Non è presente un meccanismo click-to-load o di consenso; non viene aggiunto JavaScript locale e il testo dell’articolo e il link alternativo restano leggibili senza JavaScript. Il player usa il codice e le pratiche privacy del servizio esterno.
+Gli embed del Taccuino e il booktrailer della Bestia costituiscono un’eccezione all’uso di risorse locali: il browser può contattare YouTube prima di premere Play, quando il player entra nell’area di caricamento differito. La modalità privacy-enhanced non equivale ad assenza di comunicazioni con il servizio esterno. Non è presente un meccanismo click-to-load o di consenso; non viene aggiunto JavaScript locale e il testo dell’articolo e il link alternativo restano leggibili senza JavaScript. Il player usa il codice e le pratiche privacy del servizio esterno.
 
 I link interni partono dalla radice logica di `dist/`, per esempio `l-immagine-della-bestia.html` o `taccuino/altro-appunto.html`; la build aggiunge il prefisso relativo necessario alle pagine articolo. Non usare `/` iniziale né `../`. Per link esterni usare URL completi `https://`/`http://`; sono ammessi anche `mailto:`. Non sono previsti attributi HTML o titoli aggiuntivi nei link.
 

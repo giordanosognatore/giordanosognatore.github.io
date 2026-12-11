@@ -78,6 +78,11 @@ export function inlineMarkdown(text,prefix='../',allowLinks=true){
  }
  return parse(0).html;
 }
+// captionHtml is rendered Markdown or trusted template markup.
+export function youtubeEmbed(id,title,captionHtml,{allowAutoplay=false}={}){
+ if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw new Error('ID video YouTube non valido');
+ return `<figure class="video-embed"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${escapeHtml(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; ${allowAutoplay ? 'autoplay; ' : ''}clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><figcaption>${captionHtml}</figcaption></figure>`;
+}
 export function renderMarkdown(body,prefix='../'){
  const lines=body.split('\n');let html=[];
  const special=line=>/^(#{1,6} |[-*] |>|---\s*$|\{\{youtube:)/.test(line);
@@ -89,7 +94,7 @@ export function renderMarkdown(body,prefix='../'){
    if(!title.trim()||/[{}]/.test(title))throw new Error('Titolo video YouTube non valido');
    const label=title.replace(/\[([^\]\n]+)\]\(([^\s)]+)\)/g,'$1');
    const caption=label!==title?`${inlineMarkdown(title,prefix)} — <a href="https://www.youtube.com/watch?v=${id}">Apri il video su YouTube</a>`:`<a href="https://www.youtube.com/watch?v=${id}">${inlineMarkdown(title,prefix,false)}</a>`;
-   html.push(`<figure class="video-embed"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${escapeHtml(label)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><figcaption>${caption}</figcaption></figure>`);
+   html.push(youtubeEmbed(id,label,caption,{allowAutoplay:true}));
    i++;continue;
   }
   if(line.startsWith('{{youtube:'))throw new Error('Sintassi video YouTube non valida: usare {{youtube:ID|Titolo}}');

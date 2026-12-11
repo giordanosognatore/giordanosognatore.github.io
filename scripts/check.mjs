@@ -11,7 +11,7 @@ import {companionReadingRoute} from './companion.mjs';
 import {checkCompanion} from './check-companion.mjs';
 import {bestiaFormats} from './formats.mjs';
 import {books} from './books.mjs';
-import {bestiaBooktrailer} from './site-links.mjs';
+import {bestiaBooktrailer, bestiaBooktrailerId} from './site-links.mjs';
 import {checkShortlinks} from './check-shortlinks.mjs';
 import {bookJournal,articleBooks} from './related-books.mjs';
 import {socialCards,socialMetadata} from './social.mjs';
@@ -50,6 +50,7 @@ for(const file of verificationFiles){
  const value=readFileSync(resolve(root,file),'utf8').trim();
  assert.equal(value,`google-site-verification: ${file}`,`${file}: invalid Google site verification payload`);
 }
+const bestiaRoute=books.find(book=>book.id==='bestia').route;
 let refs=0;
 for(const page of pages){
  const html=readFileSync(resolve(root,page),'utf8');
@@ -95,10 +96,15 @@ for(const page of pages){
  }
  for(const image of html.matchAll(/<img\b[^>]*>/g))for(const attr of ['alt=','width=','height='])assert.ok(image[0].includes(attr));
  for(const script of html.matchAll(/<script\b[^>]*>/g))assert.ok(/type="application\/ld\+json"|src="(?:https:\/\/[^" ]+\/|\.\.\/)?assets\/navigation\.js" defer/.test(script[0]),`${page}: unexpected script ${script[0]}`);
- for(const frame of html.matchAll(/<iframe\b[^>]*>/g)){
-  assert.ok(page.startsWith('taccuino/'),'Video embeds belong only in Taccuino articles');
-  assert.match(frame[0],/src="https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}"/,`${page}: iframe host or video id not allowed`);
-  for(const required of ['title="','loading="lazy"','referrerpolicy="strict-origin-when-cross-origin"','allow="','allowfullscreen'])assert.ok(frame[0].includes(required),`${page}: incomplete YouTube iframe`);
+ const frames=[...html.matchAll(/<iframe\b[^>]*>/gi)].map(match=>match[0]);
+ if(page===bestiaRoute)assert.equal(frames.length,1,'Bestia: only the booktrailer iframe is allowed');
+ else if(!page.startsWith('taccuino/'))assert.equal(frames.length,0,`${page}: unexpected iframe`);
+ for(const frame of frames){
+  const sources=[...frame.matchAll(/\ssrc="([^"]*)"/g)];
+  assert.equal(sources.length,1,`${page}: iframe must have exactly one src`);
+  assert.match(sources[0][1],/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}$/,`${page}: iframe host or video id not allowed`);
+  assert.doesNotMatch(frame,/\ssrcdoc\s*=/i,`${page}: inline iframe content is not allowed`);
+  for(const required of ['title="','loading="lazy"','referrerpolicy="strict-origin-when-cross-origin"','allow="','allowfullscreen'])assert.ok(frame.includes(required),`${page}: incomplete YouTube iframe`);
  }
  assert.ok(!/<form/.test(html),'No forms expected');
  for(const resource of html.matchAll(/<(?:img|script|video|audio|source)\b[^>]*\bsrc="([^"]+)"/g))assert.ok(!/^https?:\/\//.test(resource[1])||resource[1]===`${origin}/assets/navigation.js`,`${page}: unexpected remote resource ${resource[1]}`);
@@ -111,16 +117,22 @@ const homeCatalog=readFileSync(resolve(root,'index.html'),'utf8');
 const bestiaCatalog=[...homeCatalog.matchAll(/<article class="book-row">[\s\S]*?<\/article>/g)].map(m=>m[0]).find(html=>html.includes('<h3><a href="l-immagine-della-bestia.html">'));
 assert.ok(bestiaCatalog,'Missing Bestia catalog entry');
 assert.ok(!bestiaCatalog.includes('<p class="credit">'),'No isolated author credit in catalog');
-const bestiaPage=readFileSync(resolve(root,'l-immagine-della-bestia.html'),'utf8');
+const bestiaPage=readFileSync(resolve(root,bestiaRoute),'utf8');
 const trailer=bestiaPage.match(/<section class="story booktrailer shell" id="booktrailer" aria-labelledby="booktrailer-title">([\s\S]*?)<\/section>/)?.[1];
 assert.ok(trailer,'Bestia: missing named booktrailer section');
+assert.ok(bestiaPage.indexOf('id="storia"')<bestiaPage.indexOf('id="booktrailer"')&&bestiaPage.indexOf('id="booktrailer"')<bestiaPage.indexOf('<section class="themes shell">'),'Bestia: booktrailer belongs between the story and themes');
+assert.match(trailer,/<p class="eyebrow">BOOKTRAILER UFFICIALE<\/p>/);
 assert.match(trailer,/<h2 id="booktrailer-title">La promessa<\/h2>/);
 assert.match(trailer,/<time datetime="PT4M21S">4 minuti e 21 secondi<\/time>/);
-assert.ok(trailer.includes('Giordano Sognatore e Ada Vesper.')&&trailer.includes('<em>Anima e silicio</em>'));
-assert.ok(trailer.includes(`<a class="booktrailer-link" href="${bestiaBooktrailer}">`));
-assert.match(trailer,/<img src="assets\/la-promessa-booktrailer\.webp" width="1672" height="941" alt="" loading="lazy"/);
-assert.match(trailer,/<span class="button">Guarda La promessa su YouTube<\/span>/);
-assert.doesNotMatch(trailer,/<(?:iframe|script|link)\b|autoplay|target=/i);
+assert.ok(trailer.includes('Ideazione, sceneggiatura, regia e montaggio: Giordano Sognatore e Ada Vesper.'));
+assert.ok(trailer.includes('Colonna sonora originale: <em>Anima e silicio</em>.'));
+const trailerFrame=trailer.match(/<figure class="video-embed"><div class="video-frame">(<iframe\b[^>]*>)<\/iframe><\/div>/)?.[1];
+assert.ok(trailerFrame,'Bestia: missing iframe in the booktrailer section');
+assert.ok(trailerFrame.includes(` src="https://www.youtube-nocookie.com/embed/${bestiaBooktrailerId}"`));
+assert.ok(trailerFrame.includes(' title="La promessa — Booktrailer ufficiale"'));
+assert.ok(trailer.includes(`<figcaption><a class="text-link" href="${bestiaBooktrailer}">Guarda su YouTube</a></figcaption>`));
+assert.doesNotMatch(trailer,/<(?:script|link)\b|\bautoplay\b/i);
+assert.ok(existsSync(resolve(root,'assets/la-promessa-booktrailer.webp')),'Keep the official booktrailer thumbnail');
 
 assert.ok(bestiaPage.includes('<p class="credit">Giordano Sognatore <span>con Ada Vesper</span></p>'),'Keep credit on book page');
 assert.ok(bestiaPage.includes('<a class="button" href="il-giorno-in-cui-nacque-la-bestia.html">Scopri il companion</a>'),'Companion discovery must be a secondary button');
