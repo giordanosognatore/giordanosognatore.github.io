@@ -11,6 +11,8 @@ import {companionReadingRoute} from './companion.mjs';
 import {checkCompanion} from './check-companion.mjs';
 import {bestiaFormats} from './formats.mjs';
 import {books} from './books.mjs';
+import {bestiaBooktrailer} from './site-links.mjs';
+import {checkShortlinks} from './check-shortlinks.mjs';
 import {bookJournal,articleBooks} from './related-books.mjs';
 import {socialCards,socialMetadata} from './social.mjs';
 import {loadArticles,escapeHtml,renderMarkdown} from './taccuino.mjs';
@@ -22,7 +24,9 @@ const indexable=process.env.SITE_INDEXABLE==='true'||(process.env.SITE_INDEXABLE
 const root=resolve('dist');
 const htmlFiles=readdirSync(root,{recursive:true}).filter(p=>p.endsWith('.html'));
 const verificationFiles=htmlFiles.filter(p=>/^google[0-9a-f]+\.html$/.test(p));
-const pages=htmlFiles.filter(p=>!verificationFiles.includes(p));
+const shortlinkFiles=htmlFiles.filter(p=>p.startsWith('s/'));
+const pages=htmlFiles.filter(p=>!verificationFiles.includes(p)&&!p.startsWith('s/'));
+checkShortlinks({root,siteUrl:origin,canonicalUrl:config.url},shortlinkFiles);
 assert.equal(pages.length,14+articles.length+(releases.length?1:0),'Generated pages do not match content: run npm run build before npm run check');
 for(const card of Object.values(socialCards)){
  const bytes=readFileSync(resolve(root,card.path));
@@ -108,6 +112,16 @@ const bestiaCatalog=[...homeCatalog.matchAll(/<article class="book-row">[\s\S]*?
 assert.ok(bestiaCatalog,'Missing Bestia catalog entry');
 assert.ok(!bestiaCatalog.includes('<p class="credit">'),'No isolated author credit in catalog');
 const bestiaPage=readFileSync(resolve(root,'l-immagine-della-bestia.html'),'utf8');
+const trailer=bestiaPage.match(/<section class="story booktrailer shell" id="booktrailer" aria-labelledby="booktrailer-title">([\s\S]*?)<\/section>/)?.[1];
+assert.ok(trailer,'Bestia: missing named booktrailer section');
+assert.match(trailer,/<h2 id="booktrailer-title">La promessa<\/h2>/);
+assert.match(trailer,/<time datetime="PT4M21S">4 minuti e 21 secondi<\/time>/);
+assert.ok(trailer.includes('Giordano Sognatore e Ada Vesper.')&&trailer.includes('<em>Anima e silicio</em>'));
+assert.ok(trailer.includes(`<a class="booktrailer-link" href="${bestiaBooktrailer}">`));
+assert.match(trailer,/<img src="assets\/la-promessa-booktrailer\.webp" width="1672" height="941" alt="" loading="lazy"/);
+assert.match(trailer,/<span class="button">Guarda La promessa su YouTube<\/span>/);
+assert.doesNotMatch(trailer,/<(?:iframe|script|link)\b|autoplay|target=/i);
+
 assert.ok(bestiaPage.includes('<p class="credit">Giordano Sognatore <span>con Ada Vesper</span></p>'),'Keep credit on book page');
 assert.ok(bestiaPage.includes('<a class="button" href="il-giorno-in-cui-nacque-la-bestia.html">Scopri il companion</a>'),'Companion discovery must be a secondary button');
 assert.ok(bestiaPage.includes('<a class="button" href="#estratto-gratuito">Estratto gratuito</a>'),'Book hero must link to the excerpt section');

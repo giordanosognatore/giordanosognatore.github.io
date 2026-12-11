@@ -7,7 +7,8 @@ import {setTimeout as delay} from 'node:timers/promises';
 
 const base=(process.env.PREVIEW_URL||'http://localhost:4173').replace(/\/$/,'')+'/';
 const debug=(process.env.CHROME_DEBUG_URL||'http://localhost:9223').replace(/\/$/,'');
-const pages=readdirSync(new URL('../dist/',import.meta.url),{recursive:true}).filter(p=>p.endsWith('.html')&&!/^google[0-9a-f]+\.html$/.test(p));
+// Refresh pages leave the site immediately, so this layout suite visits editorial pages.
+const pages=readdirSync(new URL('../dist/',import.meta.url),{recursive:true}).filter(p=>p.endsWith('.html')&&!p.startsWith('s/')&&!/^google[0-9a-f]+\.html$/.test(p));
 const target=await (await fetch(`${debug}/json/new?about:blank`,{method:'PUT'})).json();
 const ws=new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((ok,fail)=>{ws.onopen=ok;ws.onerror=fail;});
