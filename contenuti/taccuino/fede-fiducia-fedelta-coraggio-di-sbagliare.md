@@ -11,7 +11,6 @@ slug: fede-fiducia-fedelta-coraggio-di-sbagliare
 showOnHome: true
 relatedBooks:
   - bestia
-  - ombre
 ---
 
 # Fede, fiducia, fedeltà. E il coraggio di sbagliare

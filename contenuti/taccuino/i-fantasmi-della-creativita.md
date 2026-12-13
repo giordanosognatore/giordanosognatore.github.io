@@ -12,7 +12,6 @@ slug: i-fantasmi-della-creativita
 showOnHome: true
 relatedBooks:
   - bestia
-  - ombre
   - sottutto
 ---
 

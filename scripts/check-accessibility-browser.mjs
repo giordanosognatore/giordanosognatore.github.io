@@ -95,7 +95,7 @@ const probe=()=>{
   if(innerWidth<=700&&controls.some(e=>Math.abs(e.getBoundingClientRect().width-group.getBoundingClientRect().width)>1))actionGroups.push(`${group.className}: mobile actions must fill their group`);
  }
  const catalogGroups=[...document.querySelectorAll('#romanzi .format-actions')];
- if(innerWidth>1050&&catalogGroups.length===3){
+ if(innerWidth>1050&&catalogGroups.length===2){
   const firstButtons=catalogGroups.map(group=>group.querySelector('.button').getBoundingClientRect());
   if(Math.max(...firstButtons.map(r=>r.top))-Math.min(...firstButtons.map(r=>r.top))>1)actionGroups.push('Catalog primary actions are not aligned between books');
  }
@@ -113,7 +113,7 @@ try{
  for(const mode of modes){
   await size(mode.width);
   // All generated pages at root; representative templates under project prefix.
-  const paths=[...pages,...['index.html','press.html','estratto-l-immagine-della-bestia.html','le-ombre-si-rivelano.html','leggi-le-ombre-si-rivelano.html','il-giorno-in-cui-nacque-la-bestia.html','leggi-il-giorno-in-cui-nacque-la-bestia.html','il-dottor-sottutto.html'].map(p=>'giordanosognatore/'+p)];
+  const paths=[...pages,...['index.html','press.html','estratto-l-immagine-della-bestia.html','le-ombre-si-rivelano.html','il-giorno-in-cui-nacque-la-bestia.html','leggi-il-giorno-in-cui-nacque-la-bestia.html','il-dottor-sottutto.html'].map(p=>'giordanosognatore/'+p)];
   for(const path of paths){
    await navigate(path);
    if(mode.font)await evaluate(`document.documentElement.style.fontSize='${mode.font}px'`);
@@ -121,10 +121,17 @@ try{
    const report=await evaluate(`(${probe.toString()})()`);
    for(const [check,issues] of Object.entries(report))assert.deepEqual(issues,[],`${path} ${JSON.stringify(mode)} ${check}: ${JSON.stringify(issues.slice(0,5))}`);
    if(path.endsWith('index.html')){
-    const separated=await evaluate(`(()=>{const groups=[...document.querySelectorAll('#romanzi .format-actions')];return groups.length===3&&groups.every((group,index)=>{const links=[...group.querySelectorAll('a')];if(links.length!==(index<2?2:1)||links.some(a=>!a.classList.contains('button')))return false;if(links.length===1)return links[0].getBoundingClientRect().height>=48;const [a,b]=links.map(e=>e.getBoundingClientRect());return b.left-a.right>=7||b.top-a.bottom>=7;});})()`);
+    const separated=await evaluate(`(()=>{const groups=[...document.querySelectorAll('#romanzi .format-actions')];return groups.length===2&&groups.every((group,index)=>{const links=[...group.querySelectorAll('a')];if(links.length!==(index===0?2:1)||links.some(a=>!a.classList.contains('button')))return false;if(links.length===1)return links[0].getBoundingClientRect().height>=48;const [a,b]=links.map(e=>e.getBoundingClientRect());return b.left-a.right>=7||b.top-a.bottom>=7;});})()`);
     assert.ok(separated,`Catalog entries must expose the expected distinct actions: ${path} ${JSON.stringify(mode)}`);
    }
-   if(path==='index.html'&&[390,1440].includes(mode.width)&&!mode.spacing)await screenshot(`home-${mode.width}-${mode.font||16}`);
+   if(!mode.font&&!mode.spacing&&[390,1440].includes(mode.width)){
+    if(path==='index.html'){
+     await screenshot(`home-${mode.width}-16`);
+     await evaluate('document.querySelector("#romanzi").scrollIntoView()');
+     await screenshot(`catalogo-${mode.width}-16`);
+    }
+    if(path==='le-ombre-si-rivelano.html')await screenshot(`ombre-scheda-storica-${mode.width}-16`);
+   }
    combinations++;
   }
   console.log(`PASS layout/solid-background contrast: ${JSON.stringify(mode)}`);
@@ -135,7 +142,7 @@ try{
   for(const [check,issues] of Object.entries(report))assert.deepEqual(issues,[],`Catalog boundary ${width} ${font} ${check}`);
  }
  console.log('PASS catalog: equal widths/heights and aligned actions, including intermediate widths and 200% text');
- for(const width of [1440,390])for(const page of ['estratto-l-immagine-della-bestia.html','leggi-le-ombre-si-rivelano.html','leggi-il-giorno-in-cui-nacque-la-bestia.html']){
+ for(const width of [1440,390])for(const page of ['estratto-l-immagine-della-bestia.html','leggi-il-giorno-in-cui-nacque-la-bestia.html']){
   await size(width);await navigate(page);
   const cover=await evaluate(`(()=>{const figure=document.querySelector('.reading-cover'),img=figure.querySelector('img'),r=figure.getBoundingClientRect(),h=figure.closest('header').getBoundingClientRect(),buttons=document.querySelector('.excerpt-header .download-actions').getBoundingClientRect(),toc=document.querySelector('.excerpt-toc').getBoundingClientRect();return {loaded:img.complete&&img.naturalWidth>0,width:r.width,expectedWidth:Math.min(320,h.width),centerError:Math.abs(r.left+r.width/2-h.left-h.width/2),gap:r.top-buttons.bottom,beforeIndex:r.bottom<=toc.top,aspectError:Math.abs(img.getBoundingClientRect().height-r.width*Number(img.getAttribute('height'))/Number(img.getAttribute('width')))};})()`);
   assert.ok(cover.loaded&&Math.abs(cover.width-cover.expectedWidth)<1&&cover.centerError<1&&cover.gap>=39&&cover.beforeIndex&&cover.aspectError<1,`${page} ${width}: inconsistent reading cover ${JSON.stringify(cover)}`);
@@ -148,7 +155,7 @@ try{
   if([1440,390].includes(width))await screenshot(`sottutto-${width}-16`);
  }
  console.log('PASS forthcoming Sottutto mockup: loaded, fully visible, labelled provisional and responsive');
- for(const width of [390,1440])for(const page of ['index.html','press.html','estratto-l-immagine-della-bestia.html','leggi-le-ombre-si-rivelano.html','leggi-il-giorno-in-cui-nacque-la-bestia.html']){
+ for(const width of [390,1440])for(const page of ['index.html','press.html','estratto-l-immagine-della-bestia.html','le-ombre-si-rivelano.html','leggi-il-giorno-in-cui-nacque-la-bestia.html']){
   await size(width);await navigate(page);await key('Tab');
   assert.equal(await evaluate('document.activeElement.className'),'skip',`${page} ${width}: first Tab must reach skip link`);
   assert.ok(await evaluate('document.activeElement.matches(":focus-visible")&&document.activeElement.getBoundingClientRect().top>=0'));
@@ -158,7 +165,7 @@ try{
   assert.equal(tree.filter(n=>n.role?.value==='main').length,1);
   assert.equal(tree.filter(n=>n.role?.value==='heading'&&n.properties?.some(p=>p.name==='level'&&p.value.value===1)).length,1);
   for(const node of tree.filter(n=>['button','link','DisclosureTriangle','heading'].includes(n.role?.value)))assert.ok(node.name?.value,`${page}: unnamed ${node.role.value}`);
-  if(page==='index.html')for(const name of ['Scopri e ascolta L’Immagine della Bestia','Scopri e leggi Le Ombre Si Rivelano','Scopri Il Dottor Sottutto'])assert.ok(tree.some(n=>n.role?.value==='group'&&n.name?.value===name));
+  if(page==='index.html')for(const name of ['Scopri e ascolta L’Immagine della Bestia','Scopri Il Dottor Sottutto'])assert.ok(tree.some(n=>n.role?.value==='group'&&n.name?.value===name));
  }
  await size(390);await navigate('index.html');await key('Tab');await key('Tab');await key('Tab');
  assert.equal(await evaluate('document.activeElement.className'),'nav-toggle');
@@ -209,16 +216,6 @@ try{
  }
  console.log('PASS long excerpt anchors/focus clear of sticky tools, including 200% text');
  for(const mode of [{width:390},{width:320,font:32},{width:768,font:32}]){
-  await size(mode.width);await navigate('leggi-le-ombre-si-rivelano.html');
-  if(mode.font)await evaluate(`document.documentElement.style.fontSize='${mode.font}px'`);
-  for(const id of ['prologo','capitolo-1','capitolo-18','riflessioni-finali','fine-romanzo']){
-   await evaluate(`document.querySelector('a[href="#${id}"]').click()`);await delay(50);
-   const r=await evaluate(`(()=>{const h=document.getElementById('${id}').querySelector('h2'),bar=document.querySelector('.excerpt-tools');return {heading:h.getBoundingClientRect().top,barBottom:bar.getBoundingClientRect().bottom}})()`);
-   assert.ok(r.barBottom>0&&r.heading>=r.barBottom&&r.heading<1000,JSON.stringify(r));
-  }
- }
- console.log('PASS complete Ombre reader anchors clear of sticky tools, including 200% text');
- for(const mode of [{width:390},{width:320,font:32},{width:768,font:32}]){
   await size(mode.width);await navigate('leggi-il-giorno-in-cui-nacque-la-bestia.html');
   if(mode.font)await evaluate(`document.documentElement.style.fontSize='${mode.font}px'`);
   for(const id of ['prologo','capitolo-1','capitolo-22','epilogo','nota-finale','fine-companion']){
@@ -250,11 +247,6 @@ try{
  assert.equal(await evaluate('document.querySelectorAll(".excerpt-text p").length'),3753);
  assert.equal(await evaluate('getComputedStyle(document.querySelector(".header nav")).display'),'flex');
  await key('Tab');await key('Enter');assert.equal(await evaluate('document.activeElement.id'),'contenuto');
- await navigate('leggi-le-ombre-si-rivelano.html');
- assert.equal(await evaluate('document.querySelectorAll(".excerpt-section").length'),26);
- assert.equal(await evaluate('document.querySelectorAll(".excerpt-text p").length'),253);
- await evaluate('document.querySelector(\'a[href="#capitolo-18"]\').click()');
- assert.equal(await evaluate('location.hash'),'#capitolo-18');
  await navigate('leggi-il-giorno-in-cui-nacque-la-bestia.html');
  assert.equal(await evaluate('document.querySelectorAll(".excerpt-section").length'),29);
  assert.equal(await evaluate('document.querySelectorAll(".excerpt-text p").length'),136);
