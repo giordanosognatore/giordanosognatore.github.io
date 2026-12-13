@@ -121,10 +121,17 @@ try{
    const report=await evaluate(`(${probe.toString()})()`);
    for(const [check,issues] of Object.entries(report))assert.deepEqual(issues,[],`${path} ${JSON.stringify(mode)} ${check}: ${JSON.stringify(issues.slice(0,5))}`);
    if(path.endsWith('index.html')){
-    const separated=await evaluate(`(()=>{const groups=[...document.querySelectorAll('#romanzi .format-actions')];return groups.length===3&&groups.every((group,index)=>{const links=[...group.querySelectorAll('a')];if(links.length!==(index<2?2:1)||links.some(a=>!a.classList.contains('button')))return false;if(links.length===1)return links[0].getBoundingClientRect().height>=48;const [a,b]=links.map(e=>e.getBoundingClientRect());return b.left-a.right>=7||b.top-a.bottom>=7;});})()`);
+    const separated=await evaluate(`(()=>{const groups=[...document.querySelectorAll('#romanzi .format-actions')];return groups.length===2&&groups.every((group,index)=>{const links=[...group.querySelectorAll('a')];if(links.length!==(index===0?2:1)||links.some(a=>!a.classList.contains('button')))return false;if(links.length===1)return links[0].getBoundingClientRect().height>=48;const [a,b]=links.map(e=>e.getBoundingClientRect());return b.left-a.right>=7||b.top-a.bottom>=7;});})()`);
     assert.ok(separated,`Catalog entries must expose the expected distinct actions: ${path} ${JSON.stringify(mode)}`);
    }
-   if(path==='index.html'&&[390,1440].includes(mode.width)&&!mode.spacing)await screenshot(`home-${mode.width}-${mode.font||16}`);
+   if(!mode.font&&!mode.spacing&&[390,1440].includes(mode.width)){
+    if(path==='index.html'){
+     await screenshot(`home-${mode.width}-16`);
+     await evaluate('document.querySelector("#romanzi").scrollIntoView()');
+     await screenshot(`catalogo-${mode.width}-16`);
+    }
+    if(path==='le-ombre-si-rivelano.html')await screenshot(`ombre-scheda-storica-${mode.width}-16`);
+   }
    combinations++;
   }
   console.log(`PASS layout/solid-background contrast: ${JSON.stringify(mode)}`);
