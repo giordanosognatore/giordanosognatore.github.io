@@ -1,10 +1,12 @@
-# Le Ombre Si Rivelano — edizione gratuita approvata
+# Le Ombre Si Rivelano — sospensione della distribuzione
 
-## Mandato e stato
+L’edizione corrente è ritirata dal catalogo promozionale e dalla distribuzione sul sito. La scheda storica `le-ombre-si-rivelano.html` conserva la comunicazione approvata dall’autore e il rapporto narrativo con *L’Immagine della Bestia*. La citazione biografica resta nella pagina Autore e in Press.
 
-L’autore ha autorizzato PDF, EPUB e lettura integrale, conservando copertina e sezioni, con adattamenti tecnici di reflow e rimozione dei font. Ha dichiarato cessata da tempo l’adesione a KDP Select e accettato l’eventuale adeguamento a zero del prezzo Amazon. Non viene certificato lo stato dell’account KDP. Nessun prezzo commerciale è fissato nel sito.
+La build elimina `leggi-le-ombre-si-rivelano.html`, `downloads/le-ombre-si-rivelano.epub` e `downloads/le-ombre-si-rivelano.pdf` dall’output anche in un checkout con derivati obsoleti. Questi URL rispondono con la 404 dell’hosting. La sitemap conserva la sola scheda storica. L’ID `ombre` è rimosso dalle associazioni promozionali del Taccuino. I corpi degli articoli approvati riportano il loro contesto originario.
 
-**L’autore ha verificato l’EPUB adattato e approvato la versione locale, autorizzando esplicitamente push e pubblicazione.** KPF, Pages, schermate dell’account e rapporti temporanei di verifica non vanno distribuiti.
+## Distribuzione precedente
+
+La distribuzione approvata in precedenza comprendeva lettura HTML, EPUB e PDF. I derivati, l’importatore e le verifiche di quella pubblicazione sono conservati nella storia Git del sito. I manoscritti originali restano nel repository narrativo.
 
 ## Fonti e provenienza
 
@@ -21,7 +23,7 @@ EPUBCheck **5.3.0** sull’originale: zero errori/warning, quattro `INFO RSC-004
 
 ## Adattamenti, non riscritture
 
-L’importatore manuale `scripts/import-ombre-assets.py` usa soltanto la libreria standard Python 3; non è una dipendenza della build o della CI. Prima di scrivere verifica entrambi gli SHA-256. Ricostruisce un EPUB reflowable deterministico esclusivamente dai sorgenti approvati:
+Il precedente importatore manuale `scripts/import-ombre-assets.py` usa soltanto la libreria standard Python 3; non è una dipendenza della build o della CI. Prima di scrivere verifica entrambi gli SHA-256. Ricostruisce un EPUB reflowable deterministico esclusivamente dai sorgenti approvati:
 
 - mantiene frontespizio, dedica, introduzione, indice, Prologo, 18 capitoli, epilogo, riflessioni finali e autore, nell’ordine originale;
 - conserva testo, paragrafi non vuoti, interruzioni di riga e corsivi/grassetti, ricavati dagli stili Pages;
@@ -34,38 +36,3 @@ L’importatore manuale `scripts/import-ombre-assets.py` usa soltanto la libreri
 - copia il PDF originale **byte per byte**. PDFKit ed ExifTool non hanno rilevato metadati autore privati: il `Creator` identifica Pages. Le 25 annotazioni PDF sono collegamenti, senza autori di annotazione privati. Non è una nuova impaginazione o un PDF con copertina aggiunta.
 
 La gratuità non introduce una licenza libera: i diritti sui testi e sulle immagini rimangono riservati.
-
-## Rigenerazione manuale
-
-```sh
-python3 scripts/import-ombre-assets.py ../ombre
-node --input-type=module - <<'JS'
-import {writeFileSync} from 'node:fs';
-import {ombreEntries} from './scripts/ombre.mjs';
-writeFileSync('/tmp/ombre-cover-clean.png',ombreEntries().get('OPS/cover.png'));
-JS
-cwebp -q 85 -m 6 -metadata none -crop 8 8 927 1484 -resize 640 990 /tmp/ombre-cover-clean.png -o dist/assets/ombre-lettura-copertina.webp
-epubcheck dist/downloads/le-ombre-si-rivelano.epub
-npm run build
-npm run check
-```
-
-`cwebp` ed EPUBCheck servono solo alla preparazione/verifica manuale. Non vengono eseguiti in build. Le dimensioni e gli hash dei due download sono fissati in `scripts/ombre.mjs`: una modifica ai sorgenti o agli asset richiede una nuova verifica e un aggiornamento esplicito, non un’accettazione automatica di hash nuovi.
-
-## Lettura online e controlli
-
-`leggi-le-ombre-si-rivelano.html` deriva **solo dall’EPUB adattato pubblico versionato**, verificato prima di interpretare ZIP/XHTML. Il parser è separato da quello dell’estratto della Bestia, che non è stato ampliato. La build non accede al repository privato e non richiede Python, encoder o rete.
-
-La pagina riusa `.excerpt*`: indice con ancore, barra di lettura, navigazione precedente/successivo, EPUB/PDF e ritorno alla scheda. Gli adattamenti web sono `h1` → `h2`, `<br/>` → `<br>` e collegamenti dell’indice verso le ancore locali. Non introduce script, persistenza o tracciamento. Ha canonical, anteprima social Ombre e sitemap; non entra nel feed o nel Taccuino. La Home mantiene la Bestia come ingresso principale; cambia soltanto l’accesso alla lettura nella riga di catalogo Ombre.
-
-La scheda Ombre offre lettura, EPUB e PDF, più il cartaceo Amazon (`B0F4Y71R6L`, rilevato nella libreria KDP fornita dall’autore). Nessun link inventato a Google Play.
-
-`scripts/ombre-source-checks.json` registra impronte dei **279 blocchi** e della sequenza di caratteri con stato corsivo/grassetto risolta dagli stili dell’esportazione originale. Non è una trascrizione del romanzo. `scripts/check-ombre.mjs` verifica in modo indipendente tali impronte nell’EPUB adattato e nell’HTML, ordine delle 26 sezioni, hash dei download, rifiuto di un EPUB alterato, assenza di font/script/metadati della copertina, link e perimetro editoriale. I controlli generali verificano SEO e riferimenti anche sotto prefisso; quelli isolati coprono build deterministica e preview noindex.
-
-Il controllo browser comprende tutte le pagine e i due nuovi percorsi sotto prefisso: **192 combinazioni** di viewport 1440/768/390/320, testo al 200% e spaziatura aumentata. Include tastiera, nomi accessibili, contrasto su fondi solidi, ancore del romanzo non coperte dalla barra e lettura senza JavaScript. Non è una certificazione WCAG.
-
-## Revisione e limiti
-
-- L’autore ha completato con esito positivo le verifiche richieste sull’EPUB e approvato la pubblicazione della versione locale.
-- Controllo browser desktop/mobile completato; Safari/VoiceOver non sono stati collaudati in questa sessione. I test automatici non sostituiscono prove con tecnologie assistive e dispositivi reali.
-- Verificare periodicamente condizioni e disponibilità Amazon.

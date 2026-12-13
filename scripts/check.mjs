@@ -4,8 +4,6 @@ import {resolve,dirname} from 'node:path';
 import assert from 'node:assert/strict';
 import {estrattoAssets,verifyEstratto} from './estratto-assets.mjs';
 import {sampleRoute} from './epub-sample.mjs';
-import {ombreRoute,ombrePaperback,ombreAssets} from './ombre.mjs';
-import {checkOmbre} from './check-ombre.mjs';
 import {checkOnlineSample} from './check-epub-sample.mjs';
 import {companionReadingRoute} from './companion.mjs';
 import {checkCompanion} from './check-companion.mjs';
@@ -27,7 +25,7 @@ const verificationFiles=htmlFiles.filter(p=>/^google[0-9a-f]+\.html$/.test(p));
 const shortlinkFiles=htmlFiles.filter(p=>p.startsWith('s/'));
 const pages=htmlFiles.filter(p=>!verificationFiles.includes(p)&&!p.startsWith('s/'));
 checkShortlinks({root,siteUrl:origin,canonicalUrl:config.url},shortlinkFiles);
-assert.equal(pages.length,14+articles.length+(releases.length?1:0),'Generated pages do not match content: run npm run build before npm run check');
+assert.equal(pages.length,13+articles.length+(releases.length?1:0),'Generated pages do not match content: run npm run build before npm run check');
 for(const card of Object.values(socialCards)){
  const bytes=readFileSync(resolve(root,card.path));
  assert.equal(bytes.subarray(0,3).toString('hex'),'ffd8ff',`${card.path}: expected JPEG`);
@@ -72,7 +70,7 @@ for(const page of pages){
  if(page!=='404.html'){
   assert.match(html,/rel="canonical" href="https:\/\//);
   assert.ok(html.includes(socialMetadata(origin,page)),`${page}: missing shared social metadata`);
-  const card=['l-immagine-della-bestia.html',sampleRoute].includes(page)?'bestia':['le-ombre-si-rivelano.html',ombreRoute].includes(page)?'ombre':page==='il-dottor-sottutto.html'?'sottutto':'sito';
+  const card=['l-immagine-della-bestia.html',sampleRoute].includes(page)?'bestia':page==='il-dottor-sottutto.html'?'sottutto':'sito';
   assert.ok(html.includes(`property="og:image" content="${escapeHtml(origin+'/assets/social-'+card+'.jpg')}"`),`${page}: wrong social card or prefix`);
   assert.equal((html.match(/name="twitter:card"/g)||[]).length,1,`${page}: duplicate Twitter card`);
   const data=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
@@ -109,8 +107,6 @@ for(const page of pages){
  assert.ok(!/<form/.test(html),'No forms expected');
  for(const resource of html.matchAll(/<(?:img|script|video|audio|source)\b[^>]*\bsrc="([^"]+)"/g))assert.ok(!/^https?:\/\//.test(resource[1])||resource[1]===`${origin}/assets/navigation.js`,`${page}: unexpected remote resource ${resource[1]}`);
 }
-assert.ok(readFileSync(resolve(root,'le-ombre-si-rivelano.html'),'utf8').includes(`href="${ombrePaperback}"`));
-checkOmbre(root);
 const bestiaAmazon=/<a class="button" href="https:\/\/amzn.eu\/d\/023g6Qe1">Acquista su Amazon<\/a>/;
 assert.match(readFileSync(resolve(root,'l-immagine-della-bestia.html'),'utf8'),bestiaAmazon);
 const homeCatalog=readFileSync(resolve(root,'index.html'),'utf8');
@@ -147,7 +143,7 @@ assert.deepEqual([...bestiaCatalog.matchAll(/<a class="button" href="([^"]+)">([
 assert.equal((bestiaCatalog.match(/<a\b/g)||[]).length,4,'Only cover, title and two actions in Bestia catalog');
 assert.ok(!/<details|<summary|class="text-link"/.test(bestiaCatalog),'Catalog must not duplicate the book format chooser');
 const catalogEntries=[...homeCatalog.matchAll(/<article class="book-row">[\s\S]*?<\/article>/g)].map(m=>m[0]);
-assert.equal(catalogEntries.length,3,'Home catalog must contain the two published novels and the forthcoming novel');
+assert.equal(catalogEntries.length,2,'Home catalog must contain Bestia and the forthcoming novel');
 const sottuttoCatalog=catalogEntries.find(html=>html.includes('<h3><a href="il-dottor-sottutto.html">Il Dottor Sottutto</a></h3>'));
 assert.ok(sottuttoCatalog,'Missing Il Dottor Sottutto catalog entry');
 for(const copy of ['ROMANZO · IN ARRIVO','Mystery thriller','assets/dottor-sottutto-360.webp 360w, assets/dottor-sottutto-720.webp 720w','width="720" height="1080"'])assert.ok(sottuttoCatalog.includes(copy),`Sottutto catalog: missing ${copy}`);
@@ -169,9 +165,13 @@ for(const page of ['index.html','l-immagine-della-bestia.html','press.html']){
  assert.ok(!/Ascolta 30 minuti gratis|Acquista su Google Play|books\/listen\?/.test(html),`${page}: obsolete audiobook CTA`);
 }
 const ombrePage=readFileSync(resolve(root,'le-ombre-si-rivelano.html'),'utf8');
-assert.ok(!ombrePage.includes('play.google.com'),'Do not invent a Google Play edition for Le Ombre Si Rivelano');
-assert.ok(ombrePage.includes('class="detail-cover uniform-mockup"'),'Ombre book page must use the approved photographic mockup');
-assert.ok(ombrePage.includes('assets/ombre-mockup.webp'),'Ombre page must use the approved mockup asset');
+assert.ok(ombrePage.includes("<p>Le Ombre Si Rivelano (2025) è il romanzo d'esordio di Giordano Sognatore. L'edizione attuale non è più in distribuzione.</p>"));
+assert.ok(ombrePage.includes('href="l-immagine-della-bestia.html">L’Immagine della Bestia</a>'));
+assert.ok(!homeCatalog.includes('href="le-ombre-si-rivelano.html"'),'Ombre must stay out of the promotional catalog');
+assert.doesNotMatch(ombrePage,/\bdownload\b|amazon|amzn\.eu|DISPONIBILE|class="entry-books"/i);
+for(const file of ['leggi-le-ombre-si-rivelano.html', 'downloads/le-ombre-si-rivelano.epub', 'downloads/le-ombre-si-rivelano.pdf', 'assets/ombre-360.webp', 'assets/ombre-720.webp', 'assets/ombre-mockup.webp', 'assets/ombre-lettura-copertina.webp', 'assets/social-ombre.jpg']){
+ assert.ok(!existsSync(resolve(root,file)),`Retired Ombre asset published: ${file}`);
+}
 const sottuttoPage=readFileSync(resolve(root,'il-dottor-sottutto.html'),'utf8');
 const sottuttoTeaser='Milano, 2011. Una serie di morti, un soprannome costruito dalla stampa e un giornalista deciso a verificare i fatti dietro quel nome.';
 for(const copy of ['ROMANZO · IN ARRIVO','<h1>Il Dottor<br><em>Sottutto</em></h1>','Giordano Sognatore <span>con Ada Vesper</span>','Mystery thriller',sottuttoTeaser,'Marco Rinaldi','Dottor Sottutto','Competenza e autorità','Dubbio e verità','Il Dottor Sottutto · In arrivo'])assert.ok(sottuttoPage.includes(copy),`Sottutto page: missing ${copy}`);
@@ -188,6 +188,7 @@ assert.ok(!sottuttoPage.includes('↓'),'Sottutto preview must not introduce dow
 assert.equal((sottuttoPage.match(/class="button(?: [^"]*)?"/g)||[]).length,0,'Sottutto page must not have premature CTA buttons');
 assert.match(readFileSync(resolve(root,'index.html'),'utf8'),/href="press\.html"[^>]*>Press<\/a>/);
 const map=readFileSync(resolve(root,'sitemap.xml'),'utf8');
+assert.ok(map.includes(origin+'/le-ombre-si-rivelano.html</loc>'),'Historical Ombre page must be indexed');
 assert.equal((map.match(/<loc>/g)||[]).length,pages.length-1);
 assert.ok(!map.includes('404.html'));
 for(const required of ['il-dottor-sottutto.html','il-giorno-in-cui-nacque-la-bestia.html','press.html','ai.html','temi.html'])assert.ok(map.includes(required));
@@ -312,9 +313,7 @@ for(const page of pages){
  assert.ok(html.includes(`type="application/rss+xml" title="Dal taccuino di Giordano" href="${escapeHtml(origin+'/feed.xml')}"`));
  if(page==='404.html')assert.ok(html.includes(`href="${origin}/taccuino.html"`));
 }
-const ombreMockupAsset=resolve(root,'assets/ombre-mockup.webp');
 const companionMockupAsset=resolve(root,'assets/companion-mockup.webp');
-assert.ok(existsSync(ombreMockupAsset)&&statSync(ombreMockupAsset).size===20818,'Approved Ombre mockup asset');
 assert.ok(existsSync(companionMockupAsset)&&statSync(companionMockupAsset).size===13734,'Approved companion mockup asset');
 const sottuttoAssets=[
  ['dottor-sottutto-360.webp',54392,'9fb9742d319e8c423e60dead27798dc6e3cde4565025fd8a85d42dafe9ef960e',[360,540]],
@@ -358,13 +357,14 @@ assert.equal(pressKitBytes.subarray(0,5).toString(),'%PDF-','Press kit PDF signa
 assert.equal(createHash('sha256').update(pressKitBytes).digest('hex'),'d2ce554baba4f64f0103b2bda1a55e87d84e457306b86e5893f16ff6c6a456a6','Press kit PDF must match approved 2-page master');
 assert.ok(pressKitBytes.length>5000&&pressKitBytes.length<500000,'Press kit file size');
 assert.ok(press.includes('<a class="button" href="downloads/press-kit-l-immagine-della-bestia.pdf" download>Scarica press kit PDF</a>'),'Press kit download link is missing');
-const allowedBinary=new Set([companionPdf,companionEpub,pressKit,...estrattoAssets.map(asset=>resolve(root,asset.publicPath)),...ombreAssets.map(asset=>resolve(root,asset.path))]);
+const allowedBinary=new Set([companionPdf,companionEpub,pressKit,...estrattoAssets.map(asset=>resolve(root,asset.publicPath))]);
 const walk=p=>readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(resolve(p,e.name)):resolve(p,e.name));
 let bytes=0;for(const f of walk(root)){
  assert.ok(!/\.(docx|zip|env|kpf|pages|kcb|kdf)$/.test(f),`Unexpected publication/source file: ${f}`);
  if(/\.(epub|pdf)$/.test(f))assert.ok(allowedBinary.has(f),`Unexpected downloadable binary: ${f}`);
  if(/\.(html|xml|txt|js|css)$/.test(f)){
   const text=readFileSync(f,'utf8');
+  assert.doesNotMatch(text,/leggi-le-ombre-si-rivelano\.html|downloads\/le-ombre-si-rivelano\.(?:pdf|epub)|B0F4Y71R6L|amzn\.eu\/d\/6sXfK4j/i,`Retired Ombre distribution link in ${f}`);
   for(const match of text.matchAll(/https?:\/\/play\.google\.com\/store\/books\/details\?[^\s"'<>]+/g))assert.equal(match[0],googlePlayUrl,`${f}: unexpected Google Play Books URL`);
   for(const match of text.matchAll(/https?:\/\/(?:t\.me|telegram\.me)\/[^\s"'<>]+/g)){
    const editorialGroup=f===resolve(root,'taccuino/perche-dico-grazie-a-una-macchina.html')&&match[0]==='https://t.me/fantascienzaedintorni';
