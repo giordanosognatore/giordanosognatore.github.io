@@ -8,7 +8,7 @@ import {socialMetadata} from './social.mjs';
 import {books,bibliography,ombrePage} from './books.mjs';
 import {bestiaBooktrailer, bestiaBooktrailerId, telegram} from './site-links.mjs';
 import {bookJournal,articleBooks} from './related-books.mjs';
-import {loadArticles,articleList,articleSection,articleMeta,articleTags,renderMarkdown,rss,escapeHtml,youtubeEmbed} from './taccuino.mjs';
+import {loadArticles,articleList,articleSection,articleMeta,articleTags,renderMarkdown,rss,escapeHtml,youtubeEmbed,articleAudio,verifyArticleAudio} from './taccuino.mjs';
 const articles=loadArticles();
 const releases=articles.filter(a=>a.category==='comunicati-stampa');
 const config=JSON.parse(readFileSync(new URL('../site.config.json',import.meta.url)));
@@ -17,6 +17,7 @@ if(origin && !/^https:\/\/[^\s?#]+$/.test(origin)) throw new Error('SITE_URL mus
 const indexable=process.env.SITE_INDEXABLE==='true'||(process.env.SITE_INDEXABLE!=='false'&&config.indexable);
 const root=new URL('../dist/',import.meta.url);
 mkdirSync(root,{recursive:true});
+for(const article of articles)verifyArticleAudio(article,root);
 const ombreNotice="Le Ombre Si Rivelano (2025) è il romanzo d'esordio di Giordano Sognatore. L'edizione attuale non è più in distribuzione.";
 for(const file of ['leggi-le-ombre-si-rivelano.html', 'downloads/le-ombre-si-rivelano.epub', 'downloads/le-ombre-si-rivelano.pdf', 'assets/ombre-360.webp', 'assets/ombre-720.webp', 'assets/ombre-mockup.webp', 'assets/ombre-lettura-copertina.webp', 'assets/social-ombre.jpg']){
  rmSync(new URL(file,root),{force:true});
@@ -109,7 +110,7 @@ const archiveDescription='Appunti, incontri e retroscena dai libri di Giordano S
 page('taccuino.html','Dal taccuino di Giordano — Giordano Sognatore',archiveDescription,`<section class="journal-archive shell"><p class="eyebrow">TACCUINO</p><h1>Dal taccuino<br>di <em>Giordano</em></h1><p class="author-lead">${archiveDescription}</p>${articleList(articles)}</section>`,'taccuino');
 if(releases.length)page('comunicati-stampa.html','Comunicati stampa — Giordano Sognatore','Comunicati stampa di Giordano Sognatore.',`<section class="journal-archive shell"><a class="breadcrumb" href="press.html">Press &amp; media /</a><h1>Comunicati stampa</h1>${articleList(releases)}</section>`,'press');
 else if(existsSync(new URL('comunicati-stampa.html',root)))unlinkSync(new URL('comunicati-stampa.html',root));
-for(const article of articles)page(article.route,`${article.title} — Giordano Sognatore`,article.description,`<article class="journal-article shell"><header class="entry-header"><a class="breadcrumb" href="../taccuino.html">Dal taccuino di Giordano /</a>${articleMeta(article)}<h1>${escapeHtml(article.title)}</h1>${articleTags(article)}</header><div class="entry-body">${renderMarkdown(article.body)}</div>${articleBooks(article)}</article>`,'taccuino',article);
+for(const article of articles)page(article.route,`${article.title} — Giordano Sognatore`,article.description,`<article class="journal-article shell"><header class="entry-header"><a class="breadcrumb" href="../taccuino.html">Dal taccuino di Giordano /</a>${articleMeta(article)}<h1>${escapeHtml(article.title)}</h1>${articleTags(article)}</header>${articleAudio(article)}<div class="entry-body">${renderMarkdown(article.body)}</div>${articleBooks(article)}</article>`,'taccuino',article);
 writeFileSync(new URL('feed.xml',root),rss(articles,origin));
 writeFileSync(new URL('sitemap.xml',root),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${origin?['',...books.map(b=>b.route),companion.route,companionReadingRoute,sampleRoute,ombrePage,'autore.html','taccuino.html',...(releases.length?['comunicati-stampa.html']:[]),...articles.map(a=>a.route)].map(p=>`<url><loc>${esc(origin+'/'+p)}</loc></url>`).join(''):''}</urlset>\n`);
 writeFileSync(new URL('robots.txt',root),`User-agent: *\n${indexable?'Allow: /':'Disallow: /'}\n${origin?'Sitemap: '+origin+'/sitemap.xml\n':''}`);

@@ -59,3 +59,6 @@
 .booktrailer .video-embed{margin:1.5rem 0}
 .booktrailer .text-link{margin-top:0}
 .booktrailer .prose p+p{margin-top:.5rem}
+
+/* Optional narrated Taccuino articles: native audio controls, no client script. */
+.entry-audio{max-width:100%;margin:0 0 2rem;color:var(--muted);font-size:.875rem}.entry-audio p{margin-bottom:.55rem;color:var(--ink)}.entry-audio audio{display:block;width:100%;max-width:100%;min-width:0}.entry-audio audio:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
