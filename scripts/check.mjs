@@ -26,7 +26,6 @@ const shortlinkFiles=htmlFiles.filter(p=>p.startsWith('s/'));
 const pages=htmlFiles.filter(p=>!verificationFiles.includes(p)&&!p.startsWith('s/'));
 checkShortlinks({root,siteUrl:origin,canonicalUrl:config.url},shortlinkFiles);
 assert.equal(pages.length,13+articles.length+(releases.length?1:0),'Generated pages do not match content: run npm run build before npm run check');
-assert.ok(!existsSync(resolve(root,'assets/social-sito.jpg')),'Retired site social card published');
 for(const card of Object.values(socialCards)){
  const bytes=readFileSync(resolve(root,card.path));
  assert.equal(bytes.subarray(0,3).toString('hex'),'ffd8ff',`${card.path}: expected JPEG`);
@@ -71,8 +70,8 @@ for(const page of pages){
  if(page!=='404.html'){
   assert.match(html,/rel="canonical" href="https:\/\//);
   assert.ok(html.includes(socialMetadata(origin,page)),`${page}: missing shared social metadata`);
-  const card=['l-immagine-della-bestia.html',sampleRoute].includes(page)?'social-bestia.jpg':page==='il-dottor-sottutto.html'?'social-sottutto.jpg':'social-sito-v2.jpg';
-  assert.ok(html.includes(`property="og:image" content="${escapeHtml(origin+'/assets/'+card)}"`),`${page}: wrong social card or prefix`);
+  const card=['l-immagine-della-bestia.html',sampleRoute].includes(page)?'bestia':page==='il-dottor-sottutto.html'?'sottutto':'sito';
+  assert.ok(html.includes(`property="og:image" content="${escapeHtml(origin+'/assets/social-'+card+'.jpg')}"`),`${page}: wrong social card or prefix`);
   assert.equal((html.match(/name="twitter:card"/g)||[]).length,1,`${page}: duplicate Twitter card`);
   const data=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   assert.equal(data['@graph'].filter(n=>n['@type']==='Book').length,3);

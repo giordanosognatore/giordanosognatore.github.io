@@ -22,8 +22,6 @@ const ombreNotice="Le Ombre Si Rivelano (2025) è il romanzo d'esordio di Giorda
 for(const file of ['leggi-le-ombre-si-rivelano.html', 'downloads/le-ombre-si-rivelano.epub', 'downloads/le-ombre-si-rivelano.pdf', 'assets/ombre-360.webp', 'assets/ombre-720.webp', 'assets/ombre-mockup.webp', 'assets/ombre-lettura-copertina.webp', 'assets/social-ombre.jpg']){
  rmSync(new URL(file,root),{force:true});
 }
-// Elimina la precedente anteprima generale, che conteneva la copertina ritirata.
-rmSync(new URL('assets/social-sito.jpg',root),{force:true});
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const companion={
  route:'il-giorno-in-cui-nacque-la-bestia.html',
