@@ -68,6 +68,7 @@ export function resolveShortlinks({root, siteUrl, canonicalUrl}, entries = short
  });
 }
 
+// Inline the minimal site theme before refresh; never wait on an external stylesheet.
 export function shortlinkHtml({description, href}) {
  const title = escapeHtml(description);
  const url = escapeHtml(href);
@@ -77,7 +78,17 @@ export function shortlinkHtml({description, href}) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111412">
   <title>${title}</title>
+  <style>
+    html{color-scheme:dark;background:#111412;color:#eeeae0;font:100%/1.7 Arial,Helvetica,sans-serif}
+    body{margin:0;padding:clamp(1rem,5vw,3.5rem);overflow-wrap:anywhere}
+    h1{margin:0 0 .75rem;font:400 clamp(1.5rem,4vw,2rem)/1.2 Georgia,'Times New Roman',serif}
+    p{margin:0}
+    a{color:#ceb38a;text-underline-offset:.2em}
+    a:focus-visible{outline:2px solid #ceb38a;outline-offset:4px}
+  </style>
 ${href ? `  <meta http-equiv="refresh" content="0; url=${url}">\n` : ''}</head>
 <body>
   <main>
