@@ -13,7 +13,7 @@ import {bestiaBooktrailer, bestiaBooktrailerId} from './site-links.mjs';
 import {checkShortlinks} from './check-shortlinks.mjs';
 import {bookJournal,articleBooks} from './related-books.mjs';
 import {socialCards,socialMetadata} from './social.mjs';
-import {loadArticles,escapeHtml,renderMarkdown} from './taccuino.mjs';
+import {loadArticles,escapeHtml,renderMarkdown,articleAudio,verifyArticleAudio} from './taccuino.mjs';
 const articles=loadArticles();
 const releases=articles.filter(a=>a.category==='comunicati-stampa');
 const config=JSON.parse(readFileSync(new URL('../site.config.json',import.meta.url)));
@@ -105,6 +105,7 @@ for(const page of pages){
   for(const required of ['title="','loading="lazy"','referrerpolicy="strict-origin-when-cross-origin"','allow="','allowfullscreen'])assert.ok(frame.includes(required),`${page}: incomplete YouTube iframe`);
  }
  assert.ok(!/<form/.test(html),'No forms expected');
+ if(!page.startsWith('taccuino/'))assert.ok(!/<audio\b/i.test(html),`${page}: audio player outside the article`);
  for(const resource of html.matchAll(/<(?:img|script|video|audio|source)\b[^>]*\bsrc="([^"]+)"/g))assert.ok(!/^https?:\/\//.test(resource[1])||resource[1]===`${origin}/assets/navigation.js`,`${page}: unexpected remote resource ${resource[1]}`);
 }
 const bestiaAmazon=/<a class="button" href="https:\/\/amzn.eu\/d\/023g6Qe1">Acquista su Amazon<\/a>/;
@@ -282,6 +283,10 @@ if(brianEntry)assert.deepEqual(brianEntry.relatedBooks,['sottutto'],'Brian artic
 assert.match(feed,/<rss version="2.0"/);
 for(const article of articles){
  const html=readFileSync(resolve(root,article.route),'utf8');
+ verifyArticleAudio(article);
+ const audio=articleAudio(article);
+ assert.equal((html.match(/<audio\b/g)||[]).length,article.audio?1:0,`${article.route}: unexpected/missing audio player`);
+ assert.ok(html.includes(`</header>${audio}<div class="entry-body">`),`${article.route}: audio must precede the unchanged article body`);
  const data=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
  const posting=data['@graph'].find(n=>n['@type']==='BlogPosting');
  assert.equal(posting.headline,article.title);

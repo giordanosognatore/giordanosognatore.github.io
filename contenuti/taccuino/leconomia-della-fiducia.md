@@ -10,6 +10,9 @@ tags:
   - Filosofia
 slug: leconomia-della-fiducia
 showOnHome: true
+audio: audio/leconomia-della-fiducia.mp3
+audioDuration: 1056
+audioSha256: 601ab3a94a8520ecd4a1c3343e4d4aee78b755b9e60c0ccbd791538b452cd315
 relatedBooks:
   - bestia
   - sottutto

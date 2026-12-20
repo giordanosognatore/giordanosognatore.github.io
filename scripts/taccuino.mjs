@@ -1,4 +1,5 @@
 import {readFileSync,readdirSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {books} from './books.mjs';
 export const escapeHtml=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 export const categoryLabels={'taccuino':'Dal taccuino','comunicati-stampa':'Comunicati stampa'};
@@ -16,7 +17,7 @@ export function parseArticle(source,filename){
  for(const line of match[1].split('\n')){
   if(!line.trim())continue;
   if(listKey&&/^  - .+/.test(line)){meta[listKey].push(scalar(line.slice(4)));continue;}
-  const field=line.match(/^(title|date|description|category|tags|relatedBooks|slug|showOnHome):(?: (.*))?$/);
+  const field=line.match(/^(title|date|description|category|tags|relatedBooks|slug|showOnHome|audio|audioDuration|audioSha256):(?: (.*))?$/);
   if(!field)throw new Error(`${filename}: campo o sintassi non supportati: ${line}`);
   const [,key,value='']=field;
   if(Object.hasOwn(meta,key))throw new Error(`${filename}: campo duplicato ${key}`);
@@ -36,6 +37,14 @@ export function parseArticle(source,filename){
  if(meta.relatedBooks.some(id=>!books.some(book=>book.id===id)))throw new Error(`${filename}: relatedBooks contiene un’opera sconosciuta`);
  if(new Set(meta.relatedBooks).size!==meta.relatedBooks.length)throw new Error(`${filename}: relatedBooks contiene duplicati`);
  if(meta.category!=='taccuino'&&meta.relatedBooks.length)throw new Error(`${filename}: relatedBooks è riservato agli articoli del Taccuino`);
+ const audioFields=['audio','audioDuration','audioSha256'];
+ if(audioFields.some(key=>Object.hasOwn(meta,key))){
+  if(meta.category!=='taccuino')throw new Error(`${filename}: audio riservato agli articoli del Taccuino`);
+  if(meta.audio!==`audio/${meta.slug}.mp3`)throw new Error(`${filename}: audio deve essere audio/<slug>.mp3`);
+  if(typeof meta.audioDuration!=='string'||!/^[1-9]\d*$/.test(meta.audioDuration)||!Number.isSafeInteger(Number(meta.audioDuration)))throw new Error(`${filename}: audioDuration deve essere un numero intero positivo di secondi`);
+  if(typeof meta.audioSha256!=='string'||!/^[0-9a-f]{64}$/.test(meta.audioSha256))throw new Error(`${filename}: audioSha256 obbligatorio (SHA-256 esadecimale a 64 caratteri)`);
+  meta.audioDuration=Number(meta.audioDuration);
+ }
  let body=match[2].trim();
  // A matching source H1 is represented by the page's single H1.
  if(body.startsWith('# ')){
@@ -112,6 +121,25 @@ export function renderMarkdown(body,prefix='../'){
 export const dateLabel=date=>{const [y,m,d]=date.split('-');return `${Number(d)} ${['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'][Number(m)-1]} ${y}`;};
 export const articleMeta=a=>`<p class="entry-meta"><time datetime="${a.date}">${dateLabel(a.date)}</time><span>${categoryLabels[a.category]}</span></p>`;
 export const articleTags=a=>a.tags.length?`<ul class="entry-tags" aria-label="Tag">${a.tags.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul>`:'';
+export function audioDurationLabel(seconds){
+ const minutes=Math.floor(seconds/60),rest=seconds%60;
+ const parts=[];
+ if(minutes)parts.push(`${minutes} ${minutes===1?'minuto':'minuti'}`);
+ if(rest)parts.push(`${rest} ${rest===1?'secondo':'secondi'}`);
+ return parts.join(' e ');
+}
+export function verifyArticleAudio(article,root=new URL('../dist/',import.meta.url)){
+ if(!article.audio)return;
+ const path=new URL(article.audio,root);
+ if(!existsSync(path))throw new Error(`${article.slug}: MP3 mancante: ${article.audio}`);
+ const bytes=readFileSync(path);
+ if(!bytes.length||createHash('sha256').update(bytes).digest('hex')!==article.audioSha256)throw new Error(`${article.slug}: MP3 diverso dal file approvato (SHA-256)`);
+}
+export function articleAudio(article,prefix='../'){
+ if(!article.audio)return '';
+ const src=escapeHtml(prefix+article.audio),label=escapeHtml(`Lettura Vocale. ${audioDurationLabel(article.audioDuration)}.`);
+ return `<div class="entry-audio"><p id="entry-audio-label">${label}</p><audio controls preload="none" aria-labelledby="entry-audio-label" src="${src}"><a href="${src}">Ascolta il file MP3</a></audio></div>`;
+}
 export const articleList=(articles,level=2)=>`<div class="entry-list">${articles.map(a=>`<article class="entry-card">${articleMeta(a)}<h${level}><a href="${a.route}">${escapeHtml(a.title)}</a></h${level}><p>${escapeHtml(a.description)}</p>${articleTags(a)}</article>`).join('')}</div>`;
 export const articleSection=(articles,{title='Dal taccuino di Giordano',archive='taccuino.html',label='Tutti gli appunti'}={})=>articles.length?`<section class="journal-strip shell"><h2>${title}</h2>${articleList(articles.slice(0,3),3)}<a class="text-link" href="${archive}">${label}</a></section>`:'';
 export function rss(articles,origin){

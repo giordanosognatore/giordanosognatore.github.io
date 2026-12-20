@@ -21,6 +21,7 @@ HTML e CSS statici generati con Node.js 22 o successivo, senza dipendenze. Il so
 - `scripts/import-estratto-assets.mjs`: importa senza trasformazioni EPUB/PDF dell’estratto; `scripts/estratto-assets.mjs` ne fissa provenienza e hash;
 - `dist/`: output pubblico versionato e pronto all’hosting;
 - `dist/assets/`: CSS, JavaScript vanilla del menu mobile, copertine ottimizzate, mockup promozionale di *L’Immagine della Bestia* e cover web del companion;
+- `dist/audio/`: MP3 approvati delle letture vocali del Taccuino, conservati senza ricompressione;
 - `dist/downloads/`: PDF ed EPUB gratuiti del companion e dell’estratto, copie degli asset canonici;
 - `site.config.json`: URL canonico completo e indicizzazione;
 - `scripts/check.mjs`: controllo del sito, dei riferimenti e delle invarianti di accessibilità;
@@ -302,8 +303,32 @@ Il blocco iniziale è delimitato da due righe `---`. È un formato limitato, non
 | `slug` | Opzionale: lettere minuscole ASCII, cifre e trattini; deve essere unico. |
 | `showOnHome` | Booleano non quotato `true`/`false`; predefinito `true` per Taccuino, `false` per comunicati. |
 | `relatedBooks` | Elenco opzionale di ID opera: `bestia`, `sottutto`. Assente o `[]`: nessun richiamo. Solo per `category: taccuino`; ID sconosciuti e duplicati fanno fallire la build. |
+| `audio` | Opzionale, percorso locale esatto `audio/<slug>.mp3`. Solo Taccuino. Richiede anche `audioDuration` e `audioSha256`. |
+| `audioDuration` | Durata della traccia, in secondi interi positivi, arrotondata al secondo più vicino. |
+| `audioSha256` | SHA-256 esadecimale minuscolo a 64 caratteri del file MP3 approvato. |
 
 Le stringhe possono essere non quotate, tra doppi apici con escape JSON (`\"`, `\\`), oppure tra apici singoli (raddoppiare l’apice interno). Senza `slug`, il nome del file senza `.md` viene trasformato in minuscolo, senza accenti, sostituendo gli altri separatori con trattini. Per mantenere un URL permanente, conservare lo slug anche se cambiano titolo o filename.
+
+### Letture vocali degli articoli
+
+La lettura vocale è facoltativa e non cambia il corpo Markdown già approvato. Per un articolo dotato di traccia approvata dall’autore (con diritti di pubblicazione), copiare l’MP3 originale in `dist/audio/<slug>.mp3`, senza ricomprimerlo. Aggiungere i tre campi al front matter, per esempio:
+
+```yaml
+audio: audio/leconomia-della-fiducia.mp3
+audioDuration: 1056
+audioSha256: 601ab3a94a8520ecd4a1c3343e4d4aee78b755b9e60c0ccbd791538b452cd315
+```
+
+Per verificare durata e hash dell’asset (strumenti locali, non richiesti in build/CI):
+
+```sh
+ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 dist/audio/<slug>.mp3
+sha256sum dist/audio/<slug>.mp3
+```
+
+Il template inserisce un player HTML5 nativo fra intestazione e incipit, con etichetta accessibile «Lettura Vocale. 17 minuti e 36 secondi.» formattata automaticamente dalla durata, `controls` e `preload="none"`. Non avvia l’audio automaticamente, non introduce JavaScript, servizi remoti o tracking. La durata è dichiarata da redazione, verificata sul file prima dell’handoff; build e CI controllano i metadati, l’esistenza e lo SHA-256 della traccia, la collocazione del player e i riferimenti sotto prefisso. Il server di anteprima locale serve MP3 con MIME `audio/mpeg` e intervalli di byte per la ricerca temporale. Gli articoli senza questi metadati non cambiano. Rimuovere insieme i tre campi per disattivare il player e rimuovere l’asset se non è più destinato alla distribuzione. Gli MP3 non sono output rigenerabili: sono asset versionati, non una cache. Le modifiche a codice e asset seguono una PR tecnica con build/check; il workflow di sola rigenerazione editoriale non è adatto.
+
+Prima applicazione: «L’economia della fiducia», lettura generata con ElevenLabs (voce di Marco Rinaldi, licenziata per uso commerciale secondo l’autore), durata misurata 1056,287 secondi, 16.918.184 byte, MP3 mono 44,1 kHz. File originale conservato byte per byte.
 
 ### Associazioni fra Taccuino e romanzi
 
