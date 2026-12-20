@@ -1,7 +1,7 @@
 import {escapeHtml} from './taccuino.mjs';
 
 export const socialCards = Object.freeze({
- site: {path:'assets/social-sito.jpg', alt:'Giordano Sognatore — romanzi, tecnologia, potere e libertà'},
+ site: {path:'assets/social-sito-v2.jpg', alt:'Giordano Sognatore — romanzi, tecnologia, potere e libertà. Copertina di L’Immagine della Bestia e copertina provvisoria di Il Dottor Sottutto, in arrivo.'},
  bestia: {path:'assets/social-bestia.jpg', alt:'L’Immagine della Bestia — Giordano Sognatore con Ada Vesper, con la copertina del romanzo'},
  sottutto: {path:'assets/social-sottutto.jpg', alt:'Il Dottor Sottutto — romanzo in arrivo di Giordano Sognatore con Ada Vesper, copertina provvisoria'}
 });
