@@ -85,6 +85,9 @@ for(const page of pages){
    assert.equal(video.thumbnailUrl,origin+'/assets/anima-e-silicio.webp');
    assert.equal(video.embedUrl,'https://www.youtube-nocookie.com/embed/D38kUiQmB7g');
    assert.ok(html.includes('property="og:image:type" content="image/webp"'));
+   assert.ok(html.includes('property="og:image:width" content="2048"'));
+   assert.ok(html.includes('property="og:image:height" content="1152"'));
+   assert.ok(html.includes(`name="twitter:image" content="${escapeHtml(video.thumbnailUrl)}"`));
   }
   assert.equal(data['@graph'].filter(n=>n['@type']==='Book').length,3);
   assert.equal(data['@graph'].filter(n=>n['@type']==='Person').length,1);
@@ -211,6 +214,8 @@ assert.ok(!sottuttoPage.includes('↓'),'Sottutto preview must not introduce dow
 assert.equal((sottuttoPage.match(/class="button(?: [^"]*)?"/g)||[]).length,0,'Sottutto page must not have premature CTA buttons');
 assert.match(readFileSync(resolve(root,'index.html'),'utf8'),/href="press\.html"[^>]*>Press<\/a>/);
 const map=readFileSync(resolve(root,'sitemap.xml'),'utf8');
+assert.ok(map.includes(`<loc>${escapeHtml(origin+'/'+animaRoute)}</loc>`),'Anima: canonical URL in sitemap');
+assert.ok(readFileSync(resolve(root,'s/8/index.html'),'utf8').includes(`href="${escapeHtml(new URL(origin+'/'+animaRoute).pathname)}"`),'Anima: permanent shortlink /s/8');
 assert.ok(map.includes(origin+'/le-ombre-si-rivelano.html</loc>'),'Historical Ombre page must be indexed');
 assert.equal((map.match(/<loc>/g)||[]).length,pages.length-1);
 assert.ok(!map.includes('404.html'));
