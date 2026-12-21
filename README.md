@@ -73,11 +73,15 @@ Dimensioni relative alla pagina, posizione e gerarchia visiva si valutano caso p
 
 Gli embed YouTube costituiscono un’eccezione esplicita all’uso di risorse locali: il browser può contattare YouTube prima di premere Play, quando il player entra nell’area di caricamento differito. La modalità privacy-enhanced non equivale ad assenza di comunicazioni con il servizio esterno. Non è presente un meccanismo click-to-load o di consenso; non viene aggiunto JavaScript locale. Il player usa il codice e le pratiche privacy del servizio esterno.
 
-Attualmente gli iframe sono autorizzati negli articoli del Taccuino e, per la Bestia, soltanto nella sezione del booktrailer con l’ID canonico. Quando si autorizzano nuove sezioni, estendere in modo mirato i selettori del CSS condiviso e i controlli in `scripts/check.mjs`; non liberalizzare iframe arbitrari.
+Attualmente gli iframe sono autorizzati negli articoli del Taccuino, nella pagina di *Anima e Silicio* e, per la Bestia, soltanto nella sezione del booktrailer con l’ID canonico. Quando si autorizzano nuove sezioni, estendere in modo mirato i selettori del CSS condiviso e i controlli in `scripts/check.mjs`; non liberalizzare iframe arbitrari.
 
 ### Booktrailer della Bestia
 
 La scheda del romanzo presenta «La promessa» in un player a tutta larghezza del contenitore editoriale, dopo «La storia» e prima dei temi. Conserva durata, crediti e link alternativo «Guarda su YouTube», con destinazione condivisa con il registro degli shortlink. La miniatura ufficiale resta disponibile in `dist/assets/la-promessa-booktrailer.webp`. L’impaginazione attuale è approvata dall’autore.
+
+### Anima e Silicio — Concerto tra due mondi
+
+La pagina autonoma `anima-e-silicio.html` (shortlink `/s/8`) usa il player condiviso a tutta larghezza. La scheda del romanzo la richiama dopo il booktrailer senza un secondo embed. La miniatura ufficiale `dist/assets/anima-e-silicio.webp` (2048 × 1152, copia invariata di `COVER-16x9-06-YOUTUBE.webp`) è condivisa da richiamo, Open Graph, Twitter e JSON-LD VideoObject. La pagina entra nella sitemap, non nel Taccuino o nel feed.
 
 ### Accessibilità e comfort di lettura
 
@@ -97,7 +101,7 @@ Home, schede dei romanzi, companion, Press, IA, Temi, contatti e letture online 
 
 ### Anteprime social
 
-`scripts/social.mjs` seleziona immagini JPEG 1200 × 630: `social-bestia.jpg` (anche per l’estratto online), la card provvisoria `social-sottutto.jpg` per le rispettive schede, `social-sito.jpg` come anteprima generale e di riserva per il Taccuino e le altre pagine. La card di *Il Dottor Sottutto* è derivata deterministicamente dalla cover web già approvata, dichiara «ROMANZO · IN ARRIVO» e «Copertina provvisoria» e dovrà essere rivalutata insieme alla copertina definitiva. Open Graph e Twitter usano URL assoluti che rispettano `SITE_URL` e il suo eventuale prefisso, con testo alternativo e `summary_large_image`.
+Salvo la miniatura WebP di *Anima e Silicio*, `scripts/social.mjs` seleziona immagini JPEG 1200 × 630: `social-bestia.jpg` (anche per l’estratto online), la card provvisoria `social-sottutto.jpg` per le rispettive schede, `social-sito.jpg` come anteprima generale e di riserva per il Taccuino e le altre pagine. La card di *Il Dottor Sottutto* è derivata deterministicamente dalla cover web già approvata, dichiara «ROMANZO · IN ARRIVO» e «Copertina provvisoria» e dovrà essere rivalutata insieme alla copertina definitiva. Open Graph e Twitter usano URL assoluti che rispettano `SITE_URL` e il suo eventuale prefisso, con testo alternativo e `summary_large_image`.
 
 Le composizioni sorgenti sono in `materiali/social/`: SVG che riusano le copertine canoniche WebP senza alterarle e i font di sistema Georgia/Arial. Per aggiornarle, aprire l’SVG in un browser con le risorse locali abilitate e rasterizzarlo a 1200 × 630 in JPEG (qualità 90), sostituendo il corrispondente file in `dist/assets/`. Non servono strumenti grafici durante la build: le immagini raster sono asset versionati. Il controllo verifica presenza, firma JPEG, dimensioni, peso e corretta selezione dei metadati anche sotto prefisso. Il rendering effettivo nelle app di condivisione resta da verificare dopo la pubblicazione, tenendo conto delle loro cache.
 
