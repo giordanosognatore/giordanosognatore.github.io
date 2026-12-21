@@ -6,7 +6,7 @@ import {nav} from './navigation.mjs';
 import {bestiaFormats,formatActions} from './formats.mjs';
 import {socialMetadata} from './social.mjs';
 import {books,bibliography,ombrePage} from './books.mjs';
-import {bestiaBooktrailer, bestiaBooktrailerId, telegram} from './site-links.mjs';
+import {anima, bestiaBooktrailer, bestiaBooktrailerId, telegram} from './site-links.mjs';
 import {bookJournal,articleBooks} from './related-books.mjs';
 import {loadArticles,articleList,articleSection,articleMeta,articleTags,renderMarkdown,rss,escapeHtml,youtubeEmbed,articleAudio,verifyArticleAudio} from './taccuino.mjs';
 const articles=loadArticles();
@@ -62,6 +62,11 @@ function page(file,title,description,body,active='book',article=null,author='Gio
  const css=notfound?`<style>${readFileSync(new URL('assets/site.css',root),'utf8')}</style>`:`<link rel="stylesheet" href="${prefix}assets/site.css">`;
  const navigationScript=notfound&&origin?`${origin}/assets/navigation.js`:`${prefix}assets/navigation.js`;
  const graph=schemas();
+ if(file===anima.route)graph['@graph'].push({
+  '@type':'VideoObject',name:anima.title,description,url:absolute,uploadDate:'2026-12-21',
+  thumbnailUrl:`${origin}/${anima.thumbnail}`,embedUrl:`https://www.youtube-nocookie.com/embed/${anima.videoId}`,
+  creator:{'@id':`${origin}/autore.html#autore`},creditText:'Giordano Sognatore con Ada Vesper'
+ });
  if(article)graph['@graph'].push({'@type':'BlogPosting',headline:article.title,datePublished:article.date,description:article.description,url:absolute,mainEntityOfPage:absolute,inLanguage:'it',keywords:article.tags,author:{'@type':'Person',name:'Giordano Sognatore','@id':`${origin}/autore.html#autore`}});
  writeFileSync(new URL(file,root),`<!doctype html>\n<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#111412"><meta name="robots" content="${indexable&&!notfound?'index,follow':'noindex,follow'}">${canonical}<meta property="og:type" content="${article?'article':'website'}">${article?`<meta property="article:published_time" content="${article.date}T00:00:00Z">${article.tags.map(tag=>`<meta property="article:tag" content="${escapeHtml(tag)}">`).join('')}`:''}<meta name="author" content="${esc(author)}"><meta property="og:locale" content="it_IT"><meta property="og:site_name" content="Giordano Sognatore"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">${socialMetadata(origin,file)}<meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23111412'/%3E%3Ctext x='20' y='29' font-size='29' font-family='Georgia' fill='%23cbb183' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">${css}<link rel="alternate" type="application/rss+xml" title="Dal taccuino di Giordano" href="${esc(origin+'/feed.xml')}">${origin&&!notfound?`<script type="application/ld+json">${JSON.stringify(graph).replaceAll('<','\\u003c')}</script>`:''}<script src="${navigationScript}" defer></script></head><body${[sampleRoute,ombrePage,companionReadingRoute].includes(file)?' class="reading-page"':''}>${content}</body></html>\n`);
 }
@@ -77,10 +82,31 @@ page(books[0].route,'L’Immagine della Bestia — Giordano Sognatore','Un thril
 ${youtubeEmbed(bestiaBooktrailerId,'La promessa — Booktrailer ufficiale',`<a class="text-link" href="${bestiaBooktrailer}">Guarda su YouTube</a>`)}
 <div class="prose"><p>Ideazione, sceneggiatura, regia e montaggio: Giordano Sognatore e Ada Vesper.</p><p>Colonna sonora originale: <em>Anima e silicio</em>.</p></div>
 </section>
+<section class="music-preview shell" aria-labelledby="anima-title">
+<a href="${anima.route}"><img src="${anima.thumbnail}" width="2048" height="1152" alt="Videoclip: ${anima.title}" loading="lazy" decoding="async"></a>
+<div><h2 id="anima-title">${anima.title}</h2>
+<p>Il tema musicale originale di <em>La promessa</em> diventa un'opera audiovisiva autonoma, un incontro tra natura, tecnologia e musica.</p>
+${link(anima.route,'Scopri il videoclip ufficiale')}</div>
+</section>
 <section class="themes shell"><h2 class="eyebrow">NEL ROMANZO</h2><div class="theme-grid"><article><span>01</span><h3>Intelligenza e potere</h3><p>Quando la capacità di prevedere cambia il modo in cui si decide.</p></article><article><span>02</span><h3>Fiducia e libertà</h3><p>Il bisogno di sicurezza e la responsabilità di restare capaci di scegliere.</p></article><article><span>03</span><h3>Fede e discernimento</h3><p>Le domande dell’uomo davanti a un mondo che promette risposte.</p></article></div></section>
 <section class="sample-strip shell" id="estratto-gratuito" aria-labelledby="estratto-title"><div><p class="eyebrow">ESTRATTO GRATUITO</p><h2 id="estratto-title">Leggi gratuitamente<br>il primo Atto.</h2></div><div class="sample-copy"><p>Prologo + Atto I — La Pace, capitoli 1–6. Un estratto completo dell’inizio del romanzo, gratuito e senza registrazione.</p><div class="download-actions">${link(sampleRoute,'Leggi online','button button-primary')}${estrattoAssets.map(asset=>downloadLink(asset.publicPath,`Scarica ${asset.format}`)).join('')}</div></div></section>
 <section class="companion-strip shell" id="companion-gratuito"><div>${companionAssetsReady?`<a class="companion-strip-cover" href="${companion.route}" aria-label="Scopri il companion gratuito Il giorno in cui nacque la Bestia"><img src="${companion.cover}" width="640" height="920" alt="Copertina di Il giorno in cui nacque la Bestia, Ada Vesper con Giordano Sognatore" loading="lazy" decoding="async"></a>`:''}</div><div><p class="eyebrow">DIETRO LE QUINTE · COMPANION GRATUITO</p><h2>Il giorno in cui<br>nacque la <em>Bestia</em>.</h2><p class="credit">Ada Vesper <span>con Giordano Sognatore</span></p><p>Prima o dopo il romanzo, Ada Vesper racconta la collaborazione creativa da cui è nato <em>L’Immagine della Bestia</em>: domande, dissensi, revisioni e responsabilità, senza rivelarne le svolte importanti.</p>${link(companion.route,'Scopri il companion','button')}</div></section>
 ${bookJournal(articles,books[0].id)}`);
+const animaIntro="In una cattedrale-osservatorio ai confini dell'universo, esseri umani e androidi si incontrano attraverso il linguaggio universale della musica.";
+page(anima.route,`${anima.title} | Giordano Sognatore`,animaIntro,`
+<article class="journal-article shell music-video">
+<header class="entry-header"><h1>Anima e Silicio</h1><p class="author-lead"><em>Concerto tra due mondi</em></p>
+<p class="credit">Giordano Sognatore con Ada Vesper · <time datetime="2026-12-21">2026</time></p></header>
+<div class="entry-body">
+${youtubeEmbed(anima.videoId,anima.title,`<a href="https://youtu.be/${anima.videoId}">Guarda su YouTube</a>`)}
+<p>${animaIntro}</p>
+<p>Organo a canne, violoncello, violino e sintetizzatore dialogano in una composizione che intreccia suggestioni barocche, sonorità elettroniche e immagini cosmiche. Dalle forme della vita alle geometrie del silicio, dalle spirali delle conchiglie a quelle delle galassie, il videoclip esplora l'armonia che attraversa la natura e la tecnologia.</p>
+<h2>La genesi dell'opera</h2>
+<p>Il brano nasce come tema musicale originale di «<a href="${books[0].route}#booktrailer">La promessa</a>», booktrailer ufficiale del romanzo «<a href="${books[0].route}">L'Immagine della Bestia</a>», e si sviluppa qui in una composizione autonoma.</p>
+<h2>Crediti artistici</h2>
+<p>Composizione musicale, arrangiamento, missaggio, direzione artistica e montaggio video: Giordano Sognatore con Ada Vesper.</p>
+<p>Le immagini sono state realizzate con strumenti di intelligenza artificiale generativa, nell'ambito di una collaborazione creativa tra l'autore e l'IA.</p>
+</div></article>`,'');
 page(ombrePage,'Le Ombre Si Rivelano — Giordano Sognatore',ombreNotice,`
 <section class="closing shell"><a class="breadcrumb" href="autore.html">L’autore /</a><h1>Le Ombre Si Rivelano</h1><p>${ombreNotice}</p></section>
 <section class="closing shell"><h2>Marco Rinaldi, prima e dopo.</h2><p><em>Le Ombre Si Rivelano</em> racconta una fase precedente della vita di Marco Rinaldi, che ritorna in <em>L’Immagine della Bestia</em>. I due romanzi possono essere letti indipendentemente.</p>${link(books[0].route,'L’Immagine della Bestia')}</section>`);
@@ -112,7 +138,7 @@ if(releases.length)page('comunicati-stampa.html','Comunicati stampa — Giordano
 else if(existsSync(new URL('comunicati-stampa.html',root)))unlinkSync(new URL('comunicati-stampa.html',root));
 for(const article of articles)page(article.route,`${article.title} — Giordano Sognatore`,article.description,`<article class="journal-article shell"><header class="entry-header"><a class="breadcrumb" href="../taccuino.html">Dal taccuino di Giordano /</a>${articleMeta(article)}<h1>${escapeHtml(article.title)}</h1>${articleTags(article)}</header>${articleAudio(article)}<div class="entry-body">${renderMarkdown(article.body)}</div>${articleBooks(article)}</article>`,'taccuino',article);
 writeFileSync(new URL('feed.xml',root),rss(articles,origin));
-writeFileSync(new URL('sitemap.xml',root),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${origin?['',...books.map(b=>b.route),companion.route,companionReadingRoute,sampleRoute,ombrePage,'autore.html','taccuino.html',...(releases.length?['comunicati-stampa.html']:[]),...articles.map(a=>a.route)].map(p=>`<url><loc>${esc(origin+'/'+p)}</loc></url>`).join(''):''}</urlset>\n`);
+writeFileSync(new URL('sitemap.xml',root),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${origin?['',...books.map(b=>b.route),anima.route,companion.route,companionReadingRoute,sampleRoute,ombrePage,'autore.html','taccuino.html',...(releases.length?['comunicati-stampa.html']:[]),...articles.map(a=>a.route)].map(p=>`<url><loc>${esc(origin+'/'+p)}</loc></url>`).join(''):''}</urlset>\n`);
 writeFileSync(new URL('robots.txt',root),`User-agent: *\n${indexable?'Allow: /':'Disallow: /'}\n${origin?'Sitemap: '+origin+'/sitemap.xml\n':''}`);
 writeFileSync(new URL('.nojekyll',root),'');
 console.log(`Built ${11+articles.length+(releases.length?1:0)} static pages.`,' Companion assets:',companionAssetsReady?'ready':'not yet imported','Indexing:',indexable, 'Canonical origin:',origin||'(not configured)');

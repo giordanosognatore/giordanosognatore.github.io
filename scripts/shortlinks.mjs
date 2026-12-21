@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import {books} from './books.mjs';
 import {sampleRoute} from './epub-sample.mjs';
 import {bestiaFormats} from './formats.mjs';
-import {bestiaBooktrailer, telegram} from './site-links.mjs';
+import {anima, bestiaBooktrailer, telegram} from './site-links.mjs';
 import {escapeHtml} from './taccuino.mjs';
 
 // Keep every allocated ID in order. A null destination permanently reserves a retired ID.
@@ -15,6 +15,7 @@ export const shortlinks = [
  {id: 5, description: 'Bestia — audiolibro gratuito', destination: bestiaFormats.audiobook},
  {id: 6, description: 'Canale Telegram ufficiale', destination: telegram},
  {id: 7, description: 'La promessa — booktrailer', destination: bestiaBooktrailer},
+ {id: 8, description: anima.title, destination: anima.route},
 ];
 
 const siteBase = url => new URL(url.replace(/\/?$/, '/'));

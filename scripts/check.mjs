@@ -25,9 +25,13 @@ const verificationFiles=htmlFiles.filter(p=>/^google[0-9a-f]+\.html$/.test(p));
 const shortlinkFiles=htmlFiles.filter(p=>p.startsWith('s/'));
 const pages=htmlFiles.filter(p=>!verificationFiles.includes(p)&&!p.startsWith('s/'));
 checkShortlinks({root,siteUrl:origin,canonicalUrl:config.url},shortlinkFiles);
-assert.equal(pages.length,13+articles.length+(releases.length?1:0),'Generated pages do not match content: run npm run build before npm run check');
+assert.equal(pages.length,14+articles.length+(releases.length?1:0),'Generated pages do not match content: run npm run build before npm run check');
 for(const card of Object.values(socialCards)){
  const bytes=readFileSync(resolve(root,card.path));
+ if(card===socialCards.anima){
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'dddaab077472e7666f7e77319abcc7d340a8d4d3c6b7b75f6777218783e42995','Anima: approved WebP thumbnail');
+  continue;
+ }
  assert.equal(bytes.subarray(0,3).toString('hex'),'ffd8ff',`${card.path}: expected JPEG`);
  assert.ok(bytes.length<300000,`${card.path}: social image must stay below 300 KB`);
  let dimensions=null;
@@ -48,6 +52,7 @@ for(const file of verificationFiles){
  const value=readFileSync(resolve(root,file),'utf8').trim();
  assert.equal(value,`google-site-verification: ${file}`,`${file}: invalid Google site verification payload`);
 }
+const animaRoute='anima-e-silicio.html';
 const bestiaRoute=books.find(book=>book.id==='bestia').route;
 let refs=0;
 for(const page of pages){
@@ -71,9 +76,19 @@ for(const page of pages){
   assert.match(html,/rel="canonical" href="https:\/\//);
   assert.ok(html.includes(socialMetadata(origin,page)),`${page}: missing shared social metadata`);
   const card=['l-immagine-della-bestia.html',sampleRoute].includes(page)?'bestia':page==='il-dottor-sottutto.html'?'sottutto':'sito';
-  assert.ok(html.includes(`property="og:image" content="${escapeHtml(origin+'/assets/social-'+card+'.jpg')}"`),`${page}: wrong social card or prefix`);
+  assert.ok(html.includes(`property="og:image" content="${escapeHtml(page===animaRoute?origin+'/assets/anima-e-silicio.webp':origin+'/assets/social-'+card+'.jpg')}"`),`${page}: wrong social card or prefix`);
   assert.equal((html.match(/name="twitter:card"/g)||[]).length,1,`${page}: duplicate Twitter card`);
   const data=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  if(page===animaRoute){
+   const video=data['@graph'].find(n=>n['@type']==='VideoObject');
+   assert.equal(video.uploadDate,'2026-12-21');
+   assert.equal(video.thumbnailUrl,origin+'/assets/anima-e-silicio.webp');
+   assert.equal(video.embedUrl,'https://www.youtube-nocookie.com/embed/D38kUiQmB7g');
+   assert.ok(html.includes('property="og:image:type" content="image/webp"'));
+   assert.ok(html.includes('property="og:image:width" content="2048"'));
+   assert.ok(html.includes('property="og:image:height" content="1152"'));
+   assert.ok(html.includes(`name="twitter:image" content="${escapeHtml(video.thumbnailUrl)}"`));
+  }
   assert.equal(data['@graph'].filter(n=>n['@type']==='Book').length,3);
   assert.equal(data['@graph'].filter(n=>n['@type']==='Person').length,1);
   assert.deepEqual(data['@graph'].find(n=>n['@type']==='Person').sameAs,['https://t.me/giordanosognatoreofficial']);
@@ -96,6 +111,13 @@ for(const page of pages){
  for(const script of html.matchAll(/<script\b[^>]*>/g))assert.ok(/type="application\/ld\+json"|src="(?:https:\/\/[^" ]+\/|\.\.\/)?assets\/navigation\.js" defer/.test(script[0]),`${page}: unexpected script ${script[0]}`);
  const frames=[...html.matchAll(/<iframe\b[^>]*>/gi)].map(match=>match[0]);
  if(page===bestiaRoute)assert.equal(frames.length,1,'Bestia: only the booktrailer iframe is allowed');
+ else if(page===animaRoute){
+  assert.equal(frames.length,1);
+  assert.ok(frames[0].includes('src="https://www.youtube-nocookie.com/embed/D38kUiQmB7g"'));
+  assert.ok(frames[0].includes('title="Anima e Silicio — Concerto tra due mondi"'));
+  assert.doesNotMatch(frames[0],/autoplay/i);
+  for(const href of ['https://youtu.be/D38kUiQmB7g',bestiaRoute,bestiaRoute+'#booktrailer'])assert.ok(html.includes(`href="${href}"`));
+ }
  else if(!page.startsWith('taccuino/'))assert.equal(frames.length,0,`${page}: unexpected iframe`);
  for(const frame of frames){
   const sources=[...frame.matchAll(/\ssrc="([^"]*)"/g)];
@@ -115,6 +137,9 @@ const bestiaCatalog=[...homeCatalog.matchAll(/<article class="book-row">[\s\S]*?
 assert.ok(bestiaCatalog,'Missing Bestia catalog entry');
 assert.ok(!bestiaCatalog.includes('<p class="credit">'),'No isolated author credit in catalog');
 const bestiaPage=readFileSync(resolve(root,bestiaRoute),'utf8');
+const preview=bestiaPage.match(/id="booktrailer"[^]*?<\/section>\s*<section class="music-preview shell"[^>]*>([^]*?)<\/section>/)?.[1];
+assert.ok(preview?.includes('src="assets/anima-e-silicio.webp"'),'Bestia: official thumbnail after the trailer');
+assert.ok(preview.includes(`href="${animaRoute}">Scopri il videoclip ufficiale</a>`));
 const trailer=bestiaPage.match(/<section class="story booktrailer shell" id="booktrailer" aria-labelledby="booktrailer-title">([\s\S]*?)<\/section>/)?.[1];
 assert.ok(trailer,'Bestia: missing named booktrailer section');
 assert.ok(bestiaPage.indexOf('id="storia"')<bestiaPage.indexOf('id="booktrailer"')&&bestiaPage.indexOf('id="booktrailer"')<bestiaPage.indexOf('<section class="themes shell">'),'Bestia: booktrailer belongs between the story and themes');
@@ -189,6 +214,8 @@ assert.ok(!sottuttoPage.includes('↓'),'Sottutto preview must not introduce dow
 assert.equal((sottuttoPage.match(/class="button(?: [^"]*)?"/g)||[]).length,0,'Sottutto page must not have premature CTA buttons');
 assert.match(readFileSync(resolve(root,'index.html'),'utf8'),/href="press\.html"[^>]*>Press<\/a>/);
 const map=readFileSync(resolve(root,'sitemap.xml'),'utf8');
+assert.ok(map.includes(`<loc>${escapeHtml(origin+'/'+animaRoute)}</loc>`),'Anima: canonical URL in sitemap');
+assert.ok(readFileSync(resolve(root,'s/8/index.html'),'utf8').includes(`href="${escapeHtml(new URL(origin+'/'+animaRoute).pathname)}"`),'Anima: permanent shortlink /s/8');
 assert.ok(map.includes(origin+'/le-ombre-si-rivelano.html</loc>'),'Historical Ombre page must be indexed');
 assert.equal((map.match(/<loc>/g)||[]).length,pages.length-1);
 assert.ok(!map.includes('404.html'));
