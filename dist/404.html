@@ -56,11 +56,13 @@
 .excerpt-text.narrative .chapter-opening::first-letter{font-size:1.65em;line-height:1}
 
 .music-video .entry-body{max-width:none}
-.music-preview{display:grid;grid-template-columns:minmax(0,320px) minmax(0,630px);align-items:center;gap:2rem;padding-block:2rem;border-block:1px solid var(--line)}
+.music-preview{display:grid;grid-template-columns:clamp(320px,25vw,360px) minmax(0,1fr);align-items:center;gap:2rem;padding-block:1.5rem;border-block:1px solid var(--line)}
+.music-preview>div{max-width:630px}
+.music-preview img{width:100%;aspect-ratio:16/9;object-fit:contain}
 .music-preview h2{font-size:1.75rem}
 .music-preview p{margin-top:1rem;color:var(--muted)}
 .music-preview .text-link{margin-top:.5rem}
-@media(max-width:760px){.music-preview{grid-template-columns:1fr;gap:1.25rem}}
+@media(max-width:700px){.music-preview{grid-template-columns:minmax(0,1fr);gap:1.25rem}}
 .booktrailer{display:block}
 .booktrailer-duration{margin:1rem 0;color:var(--muted)}
 .booktrailer .video-embed{margin:1.5rem 0}
