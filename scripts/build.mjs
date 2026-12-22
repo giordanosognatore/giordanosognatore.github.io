@@ -94,7 +94,7 @@ ${link(anima.route,'Scopri il videoclip ufficiale')}</div>
 ${bookJournal(articles,books[0].id)}`);
 const animaIntro="In una cattedrale-osservatorio ai confini dell'universo, esseri umani e androidi si incontrano attraverso il linguaggio universale della musica.";
 page(anima.route,`${anima.title} | Giordano Sognatore`,animaIntro,`
-<article class="journal-article shell music-video">
+<article class="shell music-video">
 <header class="entry-header"><h1>Anima e Silicio</h1><p class="author-lead"><em>Concerto tra due mondi</em></p>
 <p class="credit">Giordano Sognatore con Ada Vesper · <time datetime="2026-12-21">2026</time></p></header>
 <div class="entry-body">

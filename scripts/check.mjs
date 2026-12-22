@@ -80,6 +80,7 @@ for(const page of pages){
   assert.equal((html.match(/name="twitter:card"/g)||[]).length,1,`${page}: duplicate Twitter card`);
   const data=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
   if(page===animaRoute){
+   assert.ok(html.includes('<article class="shell music-video">'),'Anima: use the full shell without the journal width limit');
    const video=data['@graph'].find(n=>n['@type']==='VideoObject');
    assert.equal(video.uploadDate,'2026-12-21');
    assert.equal(video.thumbnailUrl,origin+'/assets/anima-e-silicio.webp');
