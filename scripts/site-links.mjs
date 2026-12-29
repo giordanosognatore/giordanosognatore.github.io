@@ -7,3 +7,6 @@ export const anima = Object.freeze({
 export const telegram = 'https://t.me/giordanosognatoreofficial';
 export const bestiaBooktrailerId = 'HKGJUbC4JnE';
 export const bestiaBooktrailer = `https://www.youtube.com/watch?v=${bestiaBooktrailerId}`;
+
+export const bestiaAudiobookPlaylistId = 'PLWbtiHdexvuo';
+export const bestiaAudiobookPlaylist = `https://www.youtube.com/playlist?list=${bestiaAudiobookPlaylistId}`;

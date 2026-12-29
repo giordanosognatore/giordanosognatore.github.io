@@ -9,7 +9,7 @@ import {companionReadingRoute} from './companion.mjs';
 import {checkCompanion} from './check-companion.mjs';
 import {bestiaFormats} from './formats.mjs';
 import {books} from './books.mjs';
-import {bestiaBooktrailer, bestiaBooktrailerId} from './site-links.mjs';
+import {bestiaBooktrailer, bestiaBooktrailerId, bestiaAudiobookPlaylistId, bestiaAudiobookPlaylist} from './site-links.mjs';
 import {checkShortlinks} from './check-shortlinks.mjs';
 import {bookJournal,articleBooks} from './related-books.mjs';
 import {socialCards,socialMetadata} from './social.mjs';
@@ -111,7 +111,7 @@ for(const page of pages){
  for(const image of html.matchAll(/<img\b[^>]*>/g))for(const attr of ['alt=','width=','height='])assert.ok(image[0].includes(attr));
  for(const script of html.matchAll(/<script\b[^>]*>/g))assert.ok(/type="application\/ld\+json"|src="(?:https:\/\/[^" ]+\/|\.\.\/)?assets\/navigation\.js" defer/.test(script[0]),`${page}: unexpected script ${script[0]}`);
  const frames=[...html.matchAll(/<iframe\b[^>]*>/gi)].map(match=>match[0]);
- if(page===bestiaRoute)assert.equal(frames.length,1,'Bestia: only the booktrailer iframe is allowed');
+ if(page===bestiaRoute)assert.equal(frames.length,2,'Bestia: only booktrailer and audiobook playlist iframes are allowed');
  else if(page===animaRoute){
   assert.equal(frames.length,1);
   assert.ok(frames[0].includes('src="https://www.youtube-nocookie.com/embed/D38kUiQmB7g"'));
@@ -123,7 +123,7 @@ for(const page of pages){
  for(const frame of frames){
   const sources=[...frame.matchAll(/\ssrc="([^"]*)"/g)];
   assert.equal(sources.length,1,`${page}: iframe must have exactly one src`);
-  assert.match(sources[0][1],/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}$/,`${page}: iframe host or video id not allowed`);
+  if(!(page===bestiaRoute && sources[0][1]===`https://www.youtube-nocookie.com/embed/videoseries?list=${bestiaAudiobookPlaylistId}`))assert.match(sources[0][1],/^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}$/,`${page}: iframe host or video id not allowed`);
   assert.doesNotMatch(frame,/\ssrcdoc\s*=/i,`${page}: inline iframe content is not allowed`);
   for(const required of ['title="','loading="lazy"','referrerpolicy="strict-origin-when-cross-origin"','allow="','allowfullscreen'])assert.ok(frame.includes(required),`${page}: incomplete YouTube iframe`);
  }
@@ -156,6 +156,14 @@ assert.ok(trailerFrame.includes(' title="La promessa — Booktrailer ufficiale"'
 assert.ok(trailer.includes(`<figcaption><a class="text-link" href="${bestiaBooktrailer}">Guarda su YouTube</a></figcaption>`));
 assert.doesNotMatch(trailer,/<(?:script|link)\b|\bautoplay\b/i);
 assert.ok(existsSync(resolve(root,'assets/la-promessa-booktrailer.webp')),'Keep the official booktrailer thumbnail');
+const audiobook=bestiaPage.match(/<section class="story audiobook shell" id="audiolibro-youtube" aria-labelledby="audiolibro-title">([\s\S]*?)<\/section>/)?.[1];
+assert.ok(audiobook,'Bestia: missing named audiobook section');
+assert.ok(bestiaPage.includes('href="#audiolibro-youtube"'),'Bestia: missing audiobook navigation');
+assert.ok(audiobook.includes(`src="https://www.youtube-nocookie.com/embed/videoseries?list=${bestiaAudiobookPlaylistId}"`));
+assert.ok(audiobook.includes(`href="${bestiaAudiobookPlaylist}"`));
+assert.ok(audiobook.includes(`href="${bestiaFormats.audiobook}"`));
+assert.match(audiobook,/pubblicata progressivamente/);
+assert.doesNotMatch(audiobook,/<(?:script|link)\b|\bautoplay\b/i);
 
 assert.ok(bestiaPage.includes('<p class="credit">Giordano Sognatore <span>con Ada Vesper</span></p>'),'Keep credit on book page');
 assert.ok(bestiaPage.includes('<a class="button" href="il-giorno-in-cui-nacque-la-bestia.html">Scopri il companion</a>'),'Companion discovery must be a secondary button');

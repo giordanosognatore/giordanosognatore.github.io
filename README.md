@@ -67,17 +67,21 @@ Il registro è in `scripts/shortlinks.mjs`. La build genera `dist/s/<id>/index.h
 
 L’incorporamento di video YouTube è uno standard tecnico dell’intero sito. Usare il renderer condiviso `youtubeEmbed(id, title, captionHtml, options)` in `scripts/taccuino.mjs` e il CSS condiviso `.video-embed` / `.video-frame`. Nei contenuti Markdown gestiti dal renderer usare la [direttiva dedicata](#direttiva-markdown-per-video-youtube). Non duplicare markup, stili o logica degli iframe. Il parametro `captionHtml` accetta solo HTML prodotto dal renderer Markdown o markup fidato dei template.
 
-Il player è responsive 16:9, usa `https://www.youtube-nocookie.com/embed/`, titolo accessibile, `loading="lazy"`, `referrerpolicy="strict-origin-when-cross-origin"`, supporto fullscreen e collegamento alternativo a YouTube, leggibile anche senza JavaScript. Non avviare automaticamente la riproduzione. L’ID deve essere composto da 11 caratteri ASCII alfanumerici, trattini o underscore.
+Il player è responsive 16:9, usa `https://www.youtube-nocookie.com/embed/`, titolo accessibile, `loading="lazy"`, `referrerpolicy="strict-origin-when-cross-origin"`, supporto fullscreen e collegamento alternativo a YouTube, leggibile anche senza JavaScript. Non avviare automaticamente la riproduzione. L’ID video deve essere composto da 11 caratteri ASCII alfanumerici, trattini o underscore. L’opzione esplicita `playlist:true` usa `videoseries?list=ID`; i controlli autorizzano esclusivamente la playlist canonica della Bestia nella relativa pagina.
 
 Dimensioni relative alla pagina, posizione e gerarchia visiva si valutano caso per caso in funzione del contenuto e del ruolo editoriale del video, verificando desktop e mobile. Un booktrailer può occupare tutta la larghezza del contenitore editoriale; un video di approfondimento può seguire la colonna di lettura. Non imporre dimensioni identiche a tutte le pagine.
 
 Gli embed YouTube costituiscono un’eccezione esplicita all’uso di risorse locali: il browser può contattare YouTube prima di premere Play, quando il player entra nell’area di caricamento differito. La modalità privacy-enhanced non equivale ad assenza di comunicazioni con il servizio esterno. Non è presente un meccanismo click-to-load o di consenso; non viene aggiunto JavaScript locale. Il player usa il codice e le pratiche privacy del servizio esterno.
 
-Attualmente gli iframe sono autorizzati negli articoli del Taccuino, nella pagina di *Anima e Silicio* e, per la Bestia, soltanto nella sezione del booktrailer con l’ID canonico. Quando si autorizzano nuove sezioni, estendere in modo mirato i selettori del CSS condiviso e i controlli in `scripts/check.mjs`; non liberalizzare iframe arbitrari.
+Attualmente gli iframe sono autorizzati negli articoli del Taccuino, nella pagina di *Anima e Silicio* e, per la Bestia, soltanto nelle sezioni booktrailer e audiolibro YouTube con i rispettivi ID canonici. Quando si autorizzano nuove sezioni, estendere in modo mirato i selettori del CSS condiviso e i controlli in `scripts/check.mjs`; non liberalizzare iframe arbitrari.
 
 ### Booktrailer della Bestia
 
 La scheda del romanzo presenta «La promessa» in un player a tutta larghezza del contenitore editoriale, dopo «La storia» e prima dei temi. Conserva durata, crediti e link alternativo «Guarda su YouTube», con destinazione condivisa con il registro degli shortlink. La miniatura ufficiale resta disponibile in `dist/assets/la-promessa-booktrailer.webp`. L’impaginazione attuale è approvata dall’autore.
+
+### Audiolibro YouTube della Bestia
+
+La scheda del romanzo incorpora la playlist ufficiale gratuita (ID `PLWbtiHdexvuo`, in `scripts/site-links.mjs`) dopo i temi e prima dell’estratto. Un collegamento nella testata conduce alla sezione. La pubblicazione è progressiva; il player riusa il renderer condiviso in modalità playlist, senza autoplay, con fallback a YouTube. Non duplicare gli episodi o aggiornare il sito a ogni nuovo capitolo. I link esistenti all’audiolibro integrale gratuito su Google Play rimangono invariati.
 
 ### Anima e Silicio — Concerto tra due mondi
 
