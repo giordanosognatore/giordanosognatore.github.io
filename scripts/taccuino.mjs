@@ -88,9 +88,10 @@ export function inlineMarkdown(text,prefix='../',allowLinks=true){
  return parse(0).html;
 }
 // captionHtml is rendered Markdown or trusted template markup.
-export function youtubeEmbed(id,title,captionHtml,{allowAutoplay=false}={}){
- if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw new Error('ID video YouTube non valido');
- return `<figure class="video-embed"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${escapeHtml(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; ${allowAutoplay ? 'autoplay; ' : ''}clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><figcaption>${captionHtml}</figcaption></figure>`;
+export function youtubeEmbed(id,title,captionHtml,{allowAutoplay=false,playlist=false}={}){
+ if(playlist ? !/^PL[A-Za-z0-9_-]{10,64}$/.test(id) : !/^[A-Za-z0-9_-]{11}$/.test(id))throw new Error('ID YouTube non valido');
+ const embedPath=playlist?`videoseries?list=${id}`:id;
+ return `<figure class="video-embed"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${embedPath}" title="${escapeHtml(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; ${allowAutoplay ? 'autoplay; ' : ''}clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><figcaption>${captionHtml}</figcaption></figure>`;
 }
 export function renderMarkdown(body,prefix='../'){
  const lines=body.split('\n');let html=[];
